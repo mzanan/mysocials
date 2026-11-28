@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useInstagramConnect } from '@/hooks/useInstagramConnect'
 import { toast } from '@/lib/toast'
 
 const SWITCH_STEPS = [
@@ -29,8 +30,18 @@ export function IgConnectStatus() {
   const pathname = usePathname()
   const params = useSearchParams()
   const status = params.get('ig')
-  const [reason] = useState(() => (status && ONBOARDING_STATUSES.has(status) ? status : null))
-  const [open, setOpen] = useState(() => reason !== null)
+  const [reason, setReason] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+  const [seenStatus, setSeenStatus] = useState<string | null>(null)
+  const connectInstagram = useInstagramConnect()
+
+  if (status !== seenStatus) {
+    setSeenStatus(status)
+    if (status && ONBOARDING_STATUSES.has(status)) {
+      setReason(status)
+      setOpen(true)
+    }
+  }
 
   useEffect(() => {
     if (!status) return
@@ -69,7 +80,8 @@ export function IgConnectStatus() {
         <Button
           variant="primary"
           onClick={() => {
-            window.location.href = '/api/import/instagram/connect'
+            setOpen(false)
+            connectInstagram()
           }}
         >
           <Instagram size={14} /> Try again

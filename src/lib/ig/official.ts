@@ -96,33 +96,49 @@ export async function fetchProfile(token: string): Promise<IgProfile> {
   }
 }
 
-export async function fetchOfficialMedia(token: string, limit = 60): Promise<IgMedia[]> {
+type GraphMediaNode = {
+  id: string
+  media_type: IgMedia['mediaType']
+  media_url?: string
+  thumbnail_url?: string
+}
+
+type GraphPost = GraphMediaNode & { children?: { data?: GraphMediaNode[] } }
+
+const MAX_MEDIA_PAGES = 20
+
+function toIgMedia(node: GraphMediaNode): IgMedia {
+  return {
+    id: node.id,
+    mediaType: node.media_type,
+    mediaUrl: node.media_url ?? null,
+    thumbnailUrl: node.thumbnail_url ?? null,
+  }
+}
+
+function flattenPost(post: GraphPost): IgMedia[] {
+  const children = post.media_type === 'CAROUSEL_ALBUM' ? (post.children?.data ?? []) : []
+  return (children.length > 0 ? children : [post]).map(toIgMedia)
+}
+
+function countPhotos(items: IgMedia[]): number {
+  return items.filter((m) => m.mediaType !== 'VIDEO').length
+}
+
+export async function fetchOfficialMedia(token: string, photoLimit = 60): Promise<IgMedia[]> {
   const out: IgMedia[] = []
   let url: string | null = `${IG_GRAPH}/${IG_API_VERSION}/me/media?${new URLSearchParams({
-    fields: 'id,media_type,media_url,thumbnail_url',
+    fields: 'id,media_type,media_url,thumbnail_url,children{id,media_type,media_url,thumbnail_url}',
     access_token: token,
     limit: '50',
   }).toString()}`
+  let pages = 0
 
-  while (url && out.length < limit) {
-    const json = (await igGet(url)) as {
-      data: Array<{
-        id: string
-        media_type: IgMedia['mediaType']
-        media_url?: string
-        thumbnail_url?: string
-      }>
-      paging?: { next?: string }
-    }
-    for (const m of json.data) {
-      out.push({
-        id: m.id,
-        mediaType: m.media_type,
-        mediaUrl: m.media_url ?? null,
-        thumbnailUrl: m.thumbnail_url ?? null,
-      })
-    }
+  while (url && countPhotos(out) < photoLimit && pages < MAX_MEDIA_PAGES) {
+    pages += 1
+    const json = (await igGet(url)) as { data: GraphPost[]; paging?: { next?: string } }
+    for (const post of json.data) out.push(...flattenPost(post))
     url = json.paging?.next ?? null
   }
-  return out.slice(0, limit)
+  return out
 }

@@ -9,6 +9,7 @@ import {
   transcriptFrom,
   type Recognition,
 } from "@/lib/speech";
+import { useInstagramConnect } from "@/hooks/useInstagramConnect";
 import { toast } from "@/lib/toast";
 import type { AgentAction } from "@/types/agent";
 
@@ -25,6 +26,7 @@ export function useAgentChat({
   igUsesUsername: boolean;
 }) {
   const { tabs, setTabs, setLinks } = useDashboardStore();
+  const connectInstagram = useInstagramConnect();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -74,7 +76,7 @@ export function useAgentChat({
       if (igUsesUsername) {
         return "Open a photo tab and tap Connect Instagram to add your public username";
       }
-      window.location.href = "/api/import/instagram/connect";
+      connectInstagram();
       return "Opening Instagram connect…";
     }
     if (action.tool === "open_upload") {

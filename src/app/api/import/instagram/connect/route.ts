@@ -14,12 +14,13 @@ import {
   igMode,
   officialConfigured,
 } from "@/lib/ig";
+import { IG_POPUP_COOKIE } from "@/lib/ig/connectPopup";
 import { requirePublishAccess } from "@/lib/subscription";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-export async function GET() {
+export async function GET(req: Request) {
   if (!officialConfigured()) {
     return NextResponse.json(
       { error: "Instagram import not configured" },
@@ -43,6 +44,15 @@ export async function GET() {
     path: "/",
     maxAge: 600,
   });
+  if (new URL(req.url).searchParams.get("popup") === "1") {
+    res.cookies.set(IG_POPUP_COOKIE, "1", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 600,
+    });
+  }
   return res;
 }
 
