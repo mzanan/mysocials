@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useInstagramConnect } from '@/hooks/useInstagramConnect'
 import { toast } from '@/lib/toast'
 
 export function InstagramConnectButton({
@@ -20,15 +21,14 @@ export function InstagramConnectButton({
   const [open, setOpen] = useState(false)
   const [username, setUsername] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const connectInstagram = useInstagramConnect()
 
   if (!igUsesUsername) {
     return (
       <Button
         variant="secondary"
         disabled={disabled}
-        onClick={() => {
-          window.location.href = '/api/import/instagram/connect'
-        }}
+        onClick={() => connectInstagram(onConnected)}
       >
         <Instagram size={14} /> Connect Instagram
       </Button>

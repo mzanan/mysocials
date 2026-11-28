@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useInstagramConnect } from '@/hooks/useInstagramConnect'
 import { toast } from '@/lib/toast'
 
 const IMPORT_POLL_INTERVAL_MS = 1500
@@ -43,6 +44,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Progress | null>(null)
   const runningRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
+  const connectInstagram = useInstagramConnect()
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
@@ -99,8 +101,15 @@ export function ImportProvider({ children }: { children: ReactNode }) {
         }
         if (data.status === 'failed') {
           if (data.reauth) {
-            toast.error('Reconnect Instagram to keep importing.', { id: TOAST_ID })
-            window.location.href = '/api/import/instagram/connect'
+            stop()
+            toast.error('Reconnect Instagram to keep importing.', {
+              id: TOAST_ID,
+              duration: Infinity,
+              action: {
+                label: 'Reconnect',
+                onClick: () => connectInstagram(() => start(tabId)),
+              },
+            })
             return
           }
           toast.error(data.error ?? 'Import failed', { id: TOAST_ID })
