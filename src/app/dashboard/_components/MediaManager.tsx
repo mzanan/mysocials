@@ -27,6 +27,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Text } from "@/components/ui/text";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -250,6 +251,7 @@ export function MediaManager({
     setOrder,
     removeMedia,
     rotateMedia,
+    clearAll,
   } = useMediaManager(tab);
   const up = useImageUploader(tab);
   const { tabs } = useDashboardStore();
@@ -383,6 +385,33 @@ export function MediaManager({
               />
             ))}
         </div>
+      )}
+
+      {visibleMedia.length > 0 && (
+        <ConfirmDialog
+          title={
+            tab.type === "video"
+              ? "Delete all videos in this tab?"
+              : "Delete all photos in this tab?"
+          }
+          description={`${visibleMedia.length} ${
+            tab.type === "video" ? "video" : "photo"
+          }${visibleMedia.length === 1 ? "" : "s"} will be deleted. The tab and its links stay. This can't be undone.`}
+          confirmLabel={tab.type === "video" ? "Delete all videos" : "Delete all photos"}
+          onConfirm={clearAll}
+          trigger={(open) => (
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={open}
+              disabled={hasPending}
+              className="self-start"
+            >
+              <Trash2 size={14} />
+              {tab.type === "video" ? "Delete all videos" : "Delete all photos"}
+            </Button>
+          )}
+        />
       )}
 
       {(visibleMedia.length > 0 || hasPending) && (

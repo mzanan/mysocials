@@ -25,6 +25,31 @@ export async function deleteMedia(id: string): Promise<Result> {
   return { ok: true }
 }
 
+export async function clearTabMedia(tabId: string, kind: 'image' | 'video'): Promise<Result> {
+  const uid = await requireUserId()
+  if (!(await assertTabOwned(tabId, uid))) return { ok: false, error: 'Tab not found' }
+  const rows = await db.query.media.findMany({
+    where: and(eq(media.tab_id, tabId), eq(media.kind, kind)),
+  })
+  if (rows.length === 0) return { ok: true }
+  await Promise.all(
+    rows.flatMap((r) =>
+      [r.r2_key, r.poster_key].filter(Boolean).map((k) => storage.delete(k as string)),
+    ),
+  )
+  await db.delete(media).where(
+    and(
+      eq(media.tab_id, tabId),
+      inArray(
+        media.id,
+        rows.map((r) => r.id),
+      ),
+    ),
+  )
+  revalidate()
+  return { ok: true }
+}
+
 export async function rotateMedia(
   id: string,
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { updateTab } from "../actions";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -94,15 +95,21 @@ export function TabPanel({
           >
             <ChevronRight size={16} />
           </Button>
-          <Button
-            variant="danger"
-            size="icon"
-            onClick={() => onRemove(tab.id)}
-            aria-label="Delete tab"
-            className="ml-auto"
-          >
-            <Trash2 size={16} />
-          </Button>
+          <ConfirmDialog
+            title={`Delete tab “${tab.label}”?`}
+            description={
+              tab.media.length > 0
+                ? `The tab, its links and its ${tab.media.length} ${tab.media.length === 1 ? "item" : "items"} will be deleted. This can't be undone.`
+                : "The tab and its links will be deleted. This can't be undone."
+            }
+            confirmLabel="Delete tab"
+            onConfirm={() => onRemove(tab.id)}
+            trigger={(open) => (
+              <Button variant="danger" onClick={open} className="ml-auto">
+                <Trash2 size={16} /> Delete tab
+              </Button>
+            )}
+          />
         </div>
       </div>
 

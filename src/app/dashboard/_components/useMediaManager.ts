@@ -1,7 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { reorderMedia, rotateMedia as rotateMediaApi } from '../actions'
+import {
+  clearTabMedia as clearTabMediaApi,
+  reorderMedia,
+  rotateMedia as rotateMediaApi,
+} from '../actions'
 import { moveItem } from '@/lib/array'
 import { canCompressVideo, compressVideo } from '@/lib/media/compressVideo'
 import { extractPoster, type PosterResult } from '@/lib/media/poster'
@@ -263,6 +267,19 @@ export function useMediaManager(tab: DashTab) {
     setTabMedia(tab.id, (prev) => prev.map((m) => (m.id === id ? { ...m, url: res.url } : m)))
   }
 
+  async function clearAll() {
+    const kind = tab.type === 'video' ? 'video' : 'image'
+    const snapshot = tab.media
+    setTabMedia(tab.id, (prev) => prev.filter((m) => m.kind !== kind))
+    const res = await clearTabMediaApi(tab.id, kind).catch(() => null)
+    if (!res?.ok) {
+      setTabMedia(tab.id, () => snapshot)
+      toast.error(res?.error ?? 'Could not delete')
+      return
+    }
+    toast.success(kind === 'video' ? 'All videos deleted' : 'All photos deleted')
+  }
+
   return {
     busy,
     videoItems,
@@ -272,5 +289,6 @@ export function useMediaManager(tab: DashTab) {
     setOrder,
     removeMedia,
     rotateMedia,
+    clearAll,
   }
 }
