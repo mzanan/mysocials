@@ -1,7 +1,7 @@
 import { SITE_URL } from '@/lib/site'
 import type { ProfilePublic } from '@/types/profile'
 
-export const SITE_NAME = 'mySocials'
+export const SITE_NAME = 'Livemural'
 
 export const AI_CRAWLERS = [
   'GPTBot',

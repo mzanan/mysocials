@@ -1,6 +1,6 @@
-# mySocials
+# Livemural
 
-> mySocials is a link-in-bio service: one page with a custom URL (links.itsmatias.com/username) that collects all of a creator's links, with themes, image and video tabs, and click analytics.
+> Livemural is a link-in-bio service: one page with a custom URL (livemural.app/username) that collects all of a creator's links, with themes, image and video tabs, and click analytics.
 
 ## Who it is for
 
@@ -16,7 +16,7 @@
 
 ## Links
 
-- [Create a page](https://links.itsmatias.com)
-- [Privacy](https://links.itsmatias.com/privacy)
-- [Terms](https://links.itsmatias.com/terms)
+- [Create a page](https://livemural.app)
+- [Privacy](https://livemural.app/privacy)
+- [Terms](https://livemural.app/terms)
 - Built by [Matias Zanan](https://itsmatias.com), contact: hello@itsmatias.com

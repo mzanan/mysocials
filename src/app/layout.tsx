@@ -10,7 +10,7 @@ import { siteJsonLd } from "@/lib/seo";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import "./globals.css";
 
-const SITE_NAME = "mySocials";
+const SITE_NAME = "Livemural";
 const SITE_DESCRIPTION = "One beautiful page for all your links.";
 
 export const metadata: Metadata = {

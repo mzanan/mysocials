@@ -9,4 +9,6 @@ export const SITE_URL = (
   'http://localhost:3030'
 ).replace(/\/$/, '')
 
+export const SITE_HOST = new URL(SITE_URL).host
+
 export const CONTACT_EMAIL = 'hello@itsmatias.com'

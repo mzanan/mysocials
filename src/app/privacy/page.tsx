@@ -5,7 +5,7 @@ import { ConsentToggle } from '@/components/consent/ConsentToggle'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'How mySocials collects, uses and protects your data.',
+  description: 'How Livemural collects, uses and protects your data.',
   alternates: { canonical: '/privacy' },
 }
 
@@ -13,8 +13,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="October 4, 2026">
       <p>
-        mySocials (&quot;we&quot;, &quot;us&quot;) is a link-in-bio service operated by Matias Zanan at
-        links.itsmatias.com. This policy explains what we collect, why, and the choices you have.
+        Livemural (&quot;we&quot;, &quot;us&quot;) is a link-in-bio service operated by Matias Zanan at
+        livemural.app. This policy explains what we collect, why, and the choices you have.
       </p>
 
       <LegalSection title="Information we collect">

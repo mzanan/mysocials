@@ -25,7 +25,7 @@ export function LegalPage({
           href="/"
           className="inline-flex items-center gap-1.5 text-sm text-fg-subtle transition-colors hover:text-fg"
         >
-          <ArrowLeft size={15} /> mySocials
+          <ArrowLeft size={15} /> Livemural
         </Link>
         <div className="mt-8 flex flex-col items-start gap-4">
           <Badge>Last updated {updated}</Badge>

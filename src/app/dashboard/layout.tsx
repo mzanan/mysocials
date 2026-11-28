@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="sticky top-0 z-20 border-b border-hairline-subtle bg-app-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/dashboard" className="text-sm font-semibold tracking-tight">
-            mySocials
+            Livemural
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />

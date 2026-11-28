@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 
-export const alt = "mySocials — Your whole world, one link";
+export const alt = "Livemural — Your whole world, one link";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -30,7 +31,7 @@ export default async function Image() {
             textTransform: "uppercase",
           }}
         >
-          links.itsmatias.com
+          {SITE_HOST}
         </div>
         <div
           style={{
@@ -42,7 +43,7 @@ export default async function Image() {
             color: "#ffffff",
           }}
         >
-          mySocials
+          Livemural
         </div>
         <div
           style={{
