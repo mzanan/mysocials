@@ -11,7 +11,6 @@ import {
   Music2,
   Send,
   Twitch,
-  Twitter,
   Youtube,
   type LucideIcon,
 } from 'lucide-react'
@@ -25,9 +24,16 @@ function TikTok({ size }: { size: number }) {
   )
 }
 
+function XLogo({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-2 -2 28 28" fill="currentColor" aria-hidden>
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
+  )
+}
+
 const MAP: Partial<Record<NetworkSlug, LucideIcon>> = {
   instagram: Instagram,
-  twitter: Twitter,
   youtube: Youtube,
   linkedin: Linkedin,
   threads: AtSign,
@@ -44,6 +50,7 @@ const MAP: Partial<Record<NetworkSlug, LucideIcon>> = {
 
 export function NetworkIcon({ slug, size = 20 }: { slug: NetworkSlug; size?: number }) {
   if (slug === 'tiktok') return <TikTok size={size} />
+  if (slug === 'twitter') return <XLogo size={size} />
   const Icon = MAP[slug] ?? Link2
   return <Icon size={size} strokeWidth={1.8} />
 }

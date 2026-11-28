@@ -6,10 +6,17 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { tabs } from '@/lib/db/schema'
 import { importEnabled } from '@/lib/ig'
-import { claimImportJob } from '@/lib/ig/importQuota'
+import { claimImportJob, findActiveImportJob } from '@/lib/ig/importQuota'
 import { requirePublishAccess } from '@/lib/subscription'
 
 export const runtime = 'nodejs'
+
+export async function GET() {
+  if (!importEnabled()) return NextResponse.json({ job: null })
+  const session = await auth.api.getSession({ headers: await headers() })
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  return NextResponse.json({ job: await findActiveImportJob(session.user.id) })
+}
 
 export async function POST(req: Request) {
   if (!importEnabled()) {
