@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useInstagramConnect } from '@/hooks/useInstagramConnect'
+import { listTabMedia } from '../actions'
+import { useDashboardStore } from './DashboardStore'
 import { toast } from '@/lib/toast'
 
 const IMPORT_POLL_INTERVAL_MS = 1500
@@ -45,6 +47,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const runningRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const connectInstagram = useInstagramConnect()
+  const { setTabMedia } = useDashboardStore()
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
@@ -95,8 +98,11 @@ export function ImportProvider({ children }: { children: ReactNode }) {
         const data = (await r.json()) as PollResult
         setProgress({ imported: data.imported, total: data.total })
         if (data.status === 'done') {
+          const fresh = await listTabMedia(tabId).catch(() => null)
+          if (fresh) setTabMedia(tabId, () => fresh)
+          else window.location.reload()
           toast.success('Your Instagram photos are in.', { id: TOAST_ID })
-          window.location.reload()
+          stop()
           return
         }
         if (data.status === 'failed') {

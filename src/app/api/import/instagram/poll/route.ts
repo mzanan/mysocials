@@ -147,6 +147,7 @@ export async function POST(req: Request) {
             userId: session.user.id,
             tabId: job.tab_id,
             maxImages: MAX_IMAGES_PER_USER,
+            position: item.position,
           })
           return row !== null
         } catch {

@@ -7,6 +7,7 @@ import {
   rotateMedia as rotateMediaApi,
 } from '../actions'
 import { moveItem } from '@/lib/array'
+import { toDashMedia } from '@/lib/media/toDashMedia'
 import { canCompressVideo, compressVideo } from '@/lib/media/compressVideo'
 import { extractPoster, type PosterResult } from '@/lib/media/poster'
 import { validateClip } from '@/lib/media/video'
@@ -30,10 +31,6 @@ export type VideoUploadItem = {
   previewUrl: string
   status: VideoStatus
   progress?: number
-}
-
-function toDashMedia(row: MediaRow): DashMedia {
-  return { id: row.id, kind: row.kind, url: row.url, posterUrl: row.poster_url }
 }
 
 type PresignResponse =

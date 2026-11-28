@@ -7,7 +7,9 @@ import sharp from 'sharp'
 
 import { db } from '@/lib/db'
 import { media } from '@/lib/db/schema'
+import { toDashMedia } from '@/lib/media/toDashMedia'
 import { storage } from '@/lib/storage'
+import type { DashMedia } from '@/types/dashboard'
 import { assertTabOwned, positionCase, requireUserId, revalidate, type Result } from './_helpers'
 
 export async function deleteMedia(id: string): Promise<Result> {
@@ -23,6 +25,16 @@ export async function deleteMedia(id: string): Promise<Result> {
   await db.delete(media).where(eq(media.id, id))
   revalidate()
   return { ok: true }
+}
+
+export async function listTabMedia(tabId: string): Promise<DashMedia[] | null> {
+  const uid = await requireUserId()
+  if (!(await assertTabOwned(tabId, uid))) return null
+  const rows = await db.query.media.findMany({
+    where: eq(media.tab_id, tabId),
+    orderBy: (m, { asc }) => [asc(m.position)],
+  })
+  return rows.map(toDashMedia)
 }
 
 export async function clearTabMedia(tabId: string, kind: 'image' | 'video'): Promise<Result> {
