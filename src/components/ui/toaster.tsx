@@ -27,7 +27,7 @@ export function Toaster() {
 
   return (
     <Sonner
-      position="top-right"
+      position="top-center"
       expand
       closeButton
       visibleToasts={3}
