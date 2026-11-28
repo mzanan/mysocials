@@ -5,6 +5,7 @@ import { useInstagramConnect } from '@/hooks/useInstagramConnect'
 import { listTabMedia } from '../actions'
 import { useDashboardStore } from './DashboardStore'
 import { toast } from '@/lib/toast'
+import type { DashMedia } from '@/types/dashboard'
 
 const IMPORT_POLL_INTERVAL_MS = 1500
 const TOAST_ID = 'ig-import'
@@ -17,6 +18,7 @@ type PollResult = {
   imported: number
   error: string | null
   reauth?: boolean
+  added?: DashMedia[]
 }
 
 type ImportState = {
@@ -49,9 +51,15 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const connectInstagram = useInstagramConnect()
   const { setTabMedia } = useDashboardStore()
 
+  const runRef = useRef<(tabId: string, resumeJobId?: string) => Promise<void>>(async () => {})
+
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  async function start(tabId: string) {
+  function start(tabId: string) {
+    void run(tabId)
+  }
+
+  async function run(tabId: string, resumeJobId?: string) {
     if (runningRef.current) return
     runningRef.current = true
     const ac = new AbortController()
@@ -68,19 +76,22 @@ export function ImportProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const res = await fetch('/api/import/instagram', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ tabId }),
-        signal: ac.signal,
-      })
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null
-        toast.error(data?.error ?? 'Could not start the import', { id: TOAST_ID })
-        stop()
-        return
+      let jobId = resumeJobId
+      if (!jobId) {
+        const res = await fetch('/api/import/instagram', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ tabId }),
+          signal: ac.signal,
+        })
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as { error?: string } | null
+          toast.error(data?.error ?? 'Could not start the import', { id: TOAST_ID })
+          stop()
+          return
+        }
+        jobId = ((await res.json()) as { jobId: string }).jobId
       }
-      const { jobId } = (await res.json()) as { jobId: string }
 
       while (true) {
         await sleep(IMPORT_POLL_INTERVAL_MS, ac.signal)
@@ -97,6 +108,13 @@ export function ImportProvider({ children }: { children: ReactNode }) {
         }
         const data = (await r.json()) as PollResult
         setProgress({ imported: data.imported, total: data.total })
+        const added = data.added ?? []
+        if (added.length > 0) {
+          setTabMedia(tabId, (prev) => [
+            ...prev,
+            ...added.filter((a) => !prev.some((p) => p.id === a.id)),
+          ])
+        }
         if (data.status === 'done') {
           const fresh = await listTabMedia(tabId).catch(() => null)
           if (fresh) setTabMedia(tabId, () => fresh)
@@ -139,6 +157,23 @@ export function ImportProvider({ children }: { children: ReactNode }) {
       stop()
     }
   }
+
+  useEffect(() => {
+    runRef.current = run
+  })
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/import/instagram')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { job: { id: string; tabId: string } | null } | null) => {
+        if (!cancelled && data?.job) void runRef.current(data.job.tabId, data.job.id)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   return (
     <ImportContext.Provider value={{ activeTabId, progress, start }}>{children}</ImportContext.Provider>

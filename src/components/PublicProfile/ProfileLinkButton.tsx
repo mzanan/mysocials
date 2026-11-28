@@ -2,14 +2,16 @@
 
 import { ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SocialIcon, isSocialUrl } from '@/components/SocialIcon/SocialIcon'
+import { NetworkIcon } from '@/components/SocialIcon/NetworkIcon'
 import { FaviconIcon } from '@/components/ui/FaviconIcon'
 import { LINK_ICONS } from '@/lib/linkIcons'
+import { networkFromUrl } from '@/lib/networks'
 import { iconContainerClasses } from './usePublicProfile'
 import type { LinkPublic } from '@/types/profile'
 
 export function ProfileLinkButton({ link, onClick }: { link: LinkPublic; onClick: () => void }) {
   const Icon = link.icon ? LINK_ICONS[link.icon] : null
+  const network = networkFromUrl(link.url)
 
   return (
     <Button
@@ -20,8 +22,8 @@ export function ProfileLinkButton({ link, onClick }: { link: LinkPublic; onClick
       <span className={`${iconContainerClasses} text-fg-muted`}>
         {Icon ? (
           <Icon size={22} strokeWidth={1.8} />
-        ) : isSocialUrl(link.url) ? (
-          <SocialIcon url={link.url} size={22} />
+        ) : network ? (
+          <NetworkIcon slug={network} size={22} />
         ) : (
           <FaviconIcon url={link.url} size={22} />
         )}

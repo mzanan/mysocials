@@ -8,6 +8,7 @@ import { db } from '@/lib/db'
 import { ig_connections, import_jobs, media } from '@/lib/db/schema'
 import { igProvider, IgAuthError, stillUrl } from '@/lib/ig'
 import { ingestImageBuffer } from '@/lib/media-ingest'
+import { toDashMedia } from '@/lib/media/toDashMedia'
 import { MAX_IMAGES_PER_USER, countUserMedia } from '@/lib/media-quota'
 
 export const runtime = 'nodejs'
@@ -141,7 +142,7 @@ export async function POST(req: Request) {
       chunk.map(async (item) => {
         try {
           const res = await fetch(item.src, { signal: AbortSignal.timeout(ITEM_FETCH_TIMEOUT_MS) })
-          if (!res.ok) return false
+          if (!res.ok) return null
           const buf = Buffer.from(await res.arrayBuffer())
           const row = await ingestImageBuffer(buf, {
             userId: session.user.id,
@@ -149,13 +150,14 @@ export async function POST(req: Request) {
             maxImages: MAX_IMAGES_PER_USER,
             position: item.position,
           })
-          return row !== null
+          return row
         } catch {
-          return false
+          return null
         }
       }),
     )
-    const importedNow = results.filter(Boolean).length
+    const added = results.filter((r) => r !== null).map(toDashMedia)
+    const importedNow = added.length
 
     const rest = queue.slice(CHUNK_SIZE)
     const nextImported = job.imported + importedNow
@@ -174,6 +176,7 @@ export async function POST(req: Request) {
       status: done ? ('done' as const) : ('running' as const),
       total: job.total,
       imported: nextImported,
+      added,
       error: null,
     })
   } catch (e) {

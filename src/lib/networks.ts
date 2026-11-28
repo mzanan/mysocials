@@ -36,3 +36,26 @@ export function buildLinkUrl(slug: NetworkSlug, handle: string): string {
 export function buildLinkTitle(handle: string): string {
   return `@${normalizeHandle(handle)}`
 }
+
+const EXTRA_HOSTS: Partial<Record<NetworkSlug, readonly string[]>> = {
+  twitter: ['twitter.com'],
+  youtube: ['youtu.be', 'm.youtube.com'],
+  facebook: ['fb.com', 'm.facebook.com'],
+  discord: ['discord.com'],
+  telegram: ['telegram.me'],
+}
+
+export function networkFromUrl(url: string): NetworkSlug | null {
+  let host: string
+  try {
+    host = new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return null
+  }
+  return (
+    NETWORK_SLUGS.find(
+      (slug) =>
+        new URL(NETWORKS[slug].baseUrl).hostname === host || EXTRA_HOSTS[slug]?.includes(host),
+    ) ?? null
+  )
+}
