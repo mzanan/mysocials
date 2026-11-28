@@ -8,6 +8,7 @@ import { importEnabled, igMode } from "@/lib/ig";
 import { billingEnabled } from "@/lib/subscription";
 import { syncSubscriptionFromPolar } from "@/lib/polar";
 import { agentEnabled } from "@/lib/agent/planner";
+import { toDashMedia } from "@/lib/media/toDashMedia";
 import { DashboardEditor } from "./_components/DashboardEditor";
 import type { DashboardData } from "@/types/dashboard";
 
@@ -63,12 +64,7 @@ export default async function DashboardPage({
       id: t.id,
       label: t.label,
       type: t.type,
-      media: t.media.map((m) => ({
-        id: m.id,
-        kind: m.kind,
-        url: m.url,
-        posterUrl: m.poster_url,
-      })),
+      media: t.media.map(toDashMedia),
     })),
     links: profile.links.map((l) => ({
       id: l.id,
