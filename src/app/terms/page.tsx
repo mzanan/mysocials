@@ -3,7 +3,7 @@ import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'The terms for using mySocials.',
+  description: 'The terms for using Livemural.',
   alternates: { canonical: '/terms' },
 }
 
@@ -11,14 +11,14 @@ export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service" updated="June 15, 2026">
       <p>
-        These terms govern your use of mySocials at links.itsmatias.com. By creating an account you
+        These terms govern your use of Livemural at livemural.app. By creating an account you
         agree to them.
       </p>
 
       <LegalSection title="The service">
         <p>
-          mySocials lets you build a public link-in-bio page with your links, photos and videos, hosted
-          at links.itsmatias.com/your-username.
+          Livemural lets you build a public link-in-bio page with your links, photos and videos, hosted
+          at livemural.app/your-username.
         </p>
       </LegalSection>
 

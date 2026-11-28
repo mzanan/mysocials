@@ -33,7 +33,7 @@ const planSchema = z.object({
 
 function systemPrompt(ctx: AgentContext): string {
   return [
-    "You are the assistant inside mySocials, a link-in-bio builder.",
+    "You are the assistant inside Livemural, a link-in-bio builder.",
     "Turn the user request into ADDITIVE actions only — never delete, rename, or reorder anything.",
     'Respond with strict JSON: { "reply": string, "actions": Action[] }.',
     "Action types:",

@@ -3,13 +3,13 @@ import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
   title: 'Data Deletion',
-  description: 'How to delete your data from mySocials.',
+  description: 'How to delete your data from Livemural.',
 }
 
 export default function DataDeletionPage() {
   return (
     <LegalPage title="Data Deletion" updated="June 15, 2026">
-      <p>You can remove your data from mySocials at any time. Here is how.</p>
+      <p>You can remove your data from Livemural at any time. Here is how.</p>
 
       <LegalSection title="Delete specific content">
         <p>

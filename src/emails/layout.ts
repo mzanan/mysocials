@@ -30,7 +30,7 @@ export function emailLayout({
             <tr><td style="color:rgba(255,255,255,0.35);font-size:13px;line-height:1.6;padding-top:28px;">${escapeHtml(outro)}</td></tr>
           </table>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;padding-top:20px;">
-            <tr><td align="center" style="color:rgba(255,255,255,0.25);font-size:12px;">mySocials</td></tr>
+            <tr><td align="center" style="color:rgba(255,255,255,0.25);font-size:12px;">Livemural</td></tr>
           </table>
         </td>
       </tr>
