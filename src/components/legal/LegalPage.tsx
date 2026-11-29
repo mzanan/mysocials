@@ -1,7 +1,6 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import { AmbientBackground } from '@/components/ui/AmbientBackground'
+import { BackButton } from '@/components/ui/BackButton'
 import { Badge } from '@/components/ui/badge'
 import { BrandFooter } from '@/components/ui/BrandFooter'
 import { Card } from '@/components/ui/card'
@@ -21,12 +20,7 @@ export function LegalPage({
     <main className="relative min-h-dvh overflow-clip bg-app-bg text-fg">
       <AmbientBackground />
       <div className="relative mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-fg-subtle transition-colors hover:text-fg"
-        >
-          <ArrowLeft size={15} /> Livemural
-        </Link>
+        <BackButton>Livemural</BackButton>
         <div className="mt-8 flex flex-col items-start gap-4">
           <Badge>Last updated {updated}</Badge>
           <DisplayTitle lead={title} size="md" />
