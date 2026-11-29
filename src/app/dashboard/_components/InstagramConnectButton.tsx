@@ -7,14 +7,8 @@ import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useInstagramConnectButton } from './useInstagramConnectButton'
 
-export function InstagramConnectButton({
-  igUsesUsername,
-  onConnected,
-}: {
-  igUsesUsername: boolean
-  onConnected: () => void
-}) {
-  const ig = useInstagramConnectButton(onConnected)
+export function InstagramConnectButton({ igUsesUsername }: { igUsesUsername: boolean }) {
+  const ig = useInstagramConnectButton()
 
   if (!igUsesUsername) {
     return (

@@ -259,7 +259,7 @@ export function MediaManager({
   const up = useImageUploader(tab);
   const { tabs } = useDashboardStore();
   const imgRef = useRef<HTMLInputElement>(null);
-  const { importing, progress, start: onImport, afterConnect } = useInstagramImport(tab.id);
+  const { importing, progress, start: onImport } = useInstagramImport(tab.id);
   const sensors = useDragSensors();
 
   const visibleMedia = tab.media.filter((m) =>
@@ -384,10 +384,7 @@ export function MediaManager({
                 <InstagramDisconnectButton username={igUsername} />
               </>
             ) : (
-              <InstagramConnectButton
-                igUsesUsername={igUsesUsername}
-                onConnected={() => afterConnect(atCap)}
-              />
+              <InstagramConnectButton igUsesUsername={igUsesUsername} />
             ))}
         </div>
       )}

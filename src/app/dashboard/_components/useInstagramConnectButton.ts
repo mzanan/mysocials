@@ -7,7 +7,7 @@ import { toast } from '@/lib/toast'
 
 const CONNECT_ERROR = "We couldn't connect that Instagram profile."
 
-export function useInstagramConnectButton(onConnected: () => void) {
+export function useInstagramConnectButton() {
   const router = useRouter()
   const connectWithPopup = useInstagramConnect()
   const [open, setOpen] = useState(false)
@@ -31,7 +31,7 @@ export function useInstagramConnectButton(onConnected: () => void) {
       }
       setOpen(false)
       router.refresh()
-      onConnected()
+      toast.success('Instagram connected')
     } catch {
       toast.error(CONNECT_ERROR)
     } finally {
@@ -46,6 +46,6 @@ export function useInstagramConnectButton(onConnected: () => void) {
     setUsername,
     submitting,
     connectWithUsername,
-    connectWithPopup: () => connectWithPopup(onConnected),
+    connectWithPopup: () => connectWithPopup(),
   }
 }
