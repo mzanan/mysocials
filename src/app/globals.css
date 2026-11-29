@@ -104,6 +104,8 @@
 @layer base {
   * {
     @apply border-hairline;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline-strong) transparent;
   }
   body {
     @apply bg-app-bg text-fg;
