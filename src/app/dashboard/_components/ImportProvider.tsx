@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
 import { useInstagramConnect } from '@/hooks/useInstagramConnect'
 import { listTabMedia } from '../actions'
 import { useDashboardStore } from './DashboardStore'
@@ -49,6 +50,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const runningRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const connectInstagram = useInstagramConnect()
+  const router = useRouter()
   const { setTabMedia } = useDashboardStore()
 
   const runRef = useRef<(tabId: string, resumeJobId?: string) => Promise<void>>(async () => {})
@@ -126,6 +128,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
         if (data.status === 'failed') {
           if (data.reauth) {
             stop()
+            router.refresh()
             toast.error('Reconnect Instagram to keep importing.', {
               id: TOAST_ID,
               duration: Infinity,

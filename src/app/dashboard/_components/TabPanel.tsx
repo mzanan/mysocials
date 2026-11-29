@@ -118,6 +118,7 @@ export function TabPanel({
         instagramEnabled={instagramEnabled}
         igUsesUsername={igUsesUsername}
         igConnected={igConnected}
+        igUsername={igUsername}
         canImport={canImport}
       />
 

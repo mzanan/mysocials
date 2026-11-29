@@ -38,6 +38,7 @@ import { useDashboardStore } from "./DashboardStore";
 import { useImageUploader } from "./useImageUploader";
 import { useInstagramImport } from "./useInstagramImport";
 import { InstagramConnectButton } from "./InstagramConnectButton";
+import { InstagramDisconnectButton } from "./InstagramDisconnectButton";
 import { AddMediaOptions } from "./AddMediaOptions";
 import { useMediaManager } from "./useMediaManager";
 
@@ -234,12 +235,14 @@ export function MediaManager({
   instagramEnabled,
   igUsesUsername,
   igConnected,
+  igUsername,
   canImport,
 }: {
   tab: DashTab;
   instagramEnabled: boolean;
   igUsesUsername: boolean;
   igConnected: boolean;
+  igUsername: string | null;
   canImport: boolean;
 }) {
   const {
@@ -256,7 +259,7 @@ export function MediaManager({
   const up = useImageUploader(tab);
   const { tabs } = useDashboardStore();
   const imgRef = useRef<HTMLInputElement>(null);
-  const { importing, progress, start: onImport } = useInstagramImport(tab.id);
+  const { importing, progress, start: onImport, afterConnect } = useInstagramImport(tab.id);
   const sensors = useDragSensors();
 
   const visibleMedia = tab.media.filter((m) =>
@@ -369,19 +372,21 @@ export function MediaManager({
                   : "Fetching from Instagram…"}
               </Button>
             ) : igConnected ? (
-              <Button
-                variant="secondary"
-                disabled={atCap}
-                onClick={onImport}
-                className="w-full sm:w-auto"
-              >
-                <Instagram size={14} /> Import from Instagram
-              </Button>
+              <>
+                <Button
+                  variant="secondary"
+                  disabled={atCap}
+                  onClick={onImport}
+                  className="w-full sm:w-auto"
+                >
+                  <Instagram size={14} /> Import from Instagram
+                </Button>
+                <InstagramDisconnectButton username={igUsername} />
+              </>
             ) : (
               <InstagramConnectButton
                 igUsesUsername={igUsesUsername}
-                onConnected={onImport}
-                disabled={atCap}
+                onConnected={() => afterConnect(atCap)}
               />
             ))}
         </div>

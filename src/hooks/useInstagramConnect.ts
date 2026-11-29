@@ -39,7 +39,9 @@ export function useInstagramConnect() {
         if (data?.type !== IG_CONNECT_MESSAGE || !isIgConnectStatus(data.status)) return
         cleanup()
         router.replace(`${pathname}?ig=${data.status}`)
-        if (data.status === 'connected') onConnected?.()
+        if (data.status !== 'connected') return
+        router.refresh()
+        onConnected?.()
       }
 
       const timer = window.setInterval(() => {
