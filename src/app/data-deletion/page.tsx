@@ -1,15 +1,31 @@
 import type { Metadata } from 'next'
 import { ContactEmailLink } from '@/components/legal/ContactEmailLink'
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
+import { isDeletionCode } from '@/lib/ig/deletionCode'
 
 export const metadata: Metadata = {
   title: 'Data Deletion',
   description: 'How to delete your data from Livemural.',
 }
 
-export default function DataDeletionPage() {
+export default async function DataDeletionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string }>
+}) {
+  const { code } = await searchParams
   return (
     <LegalPage title="Data Deletion" updated="June 15, 2026">
+      {isDeletionCode(code) && (
+        <LegalSection id="status" title="Your deletion request">
+          <p>
+            Request <span className="font-mono text-fg">{code}</span> is complete. We removed your
+            Instagram connection: the access token, your Instagram ID and username, and any import in
+            progress. Photos you imported stay on your page as your own content; you can delete them from
+            your dashboard, or email <ContactEmailLink /> to delete your whole account.
+          </p>
+        </LegalSection>
+      )}
       <p>You can remove your data from Livemural at any time. Here is how.</p>
 
       <LegalSection title="Delete specific content">
