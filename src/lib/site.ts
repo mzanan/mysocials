@@ -11,4 +11,4 @@ export const SITE_URL = (
 
 export const SITE_HOST = new URL(SITE_URL).host
 
-export const CONTACT_EMAIL = 'hello@itsmatias.com'
+export const CONTACT_EMAIL = 'hello@livemural.app'

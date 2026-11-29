@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ContactEmailLink } from '@/components/legal/ContactEmailLink'
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
 import { ConsentToggle } from '@/components/consent/ConsentToggle'
 
@@ -58,9 +59,7 @@ export default function PrivacyPage() {
         <p>
           You can delete your content at any time from your dashboard, and request full account deletion
           by emailing{' '}
-          <a className="text-accent underline-offset-4 hover:underline" href="mailto:hello@itsmatias.com">
-            hello@itsmatias.com
-          </a>
+          <ContactEmailLink />
           . On deletion we remove your profile, uploaded media and any stored Instagram token within 30
           days. See our{' '}
           <Link className="text-accent underline-offset-4 hover:underline" href="/data-deletion">
@@ -82,9 +81,7 @@ export default function PrivacyPage() {
       <LegalSection title="Contact">
         <p>
           Questions about this policy:{' '}
-          <a className="text-accent underline-offset-4 hover:underline" href="mailto:hello@itsmatias.com">
-            hello@itsmatias.com
-          </a>
+          <ContactEmailLink />
           .
         </p>
       </LegalSection>

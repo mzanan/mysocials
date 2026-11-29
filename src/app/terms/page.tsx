@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ContactEmailLink } from '@/components/legal/ContactEmailLink'
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
@@ -67,9 +68,7 @@ export default function TermsPage() {
       <LegalSection title="Contact">
         <p>
           Questions:{' '}
-          <a className="text-accent underline-offset-4 hover:underline" href="mailto:hello@itsmatias.com">
-            hello@itsmatias.com
-          </a>
+          <ContactEmailLink />
           .
         </p>
       </LegalSection>

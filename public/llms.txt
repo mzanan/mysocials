@@ -19,4 +19,4 @@
 - [Create a page](https://livemural.app)
 - [Privacy](https://livemural.app/privacy)
 - [Terms](https://livemural.app/terms)
-- Built by [Matias Zanan](https://itsmatias.com), contact: hello@itsmatias.com
+- Built by [Matias Zanan](https://itsmatias.com), contact: hello@livemural.app

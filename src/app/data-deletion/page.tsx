@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ContactEmailLink } from '@/components/legal/ContactEmailLink'
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
 
 export const metadata: Metadata = {
@@ -28,9 +29,7 @@ export default function DataDeletionPage() {
       <LegalSection title="Delete your account">
         <p>
           To delete your entire account and all associated data, email{' '}
-          <a className="text-accent underline-offset-4 hover:underline" href="mailto:hello@itsmatias.com">
-            hello@itsmatias.com
-          </a>{' '}
+          <ContactEmailLink />{' '}
           from your account email. We remove your profile, uploaded media and any stored Instagram token
           within 30 days.
         </p>
