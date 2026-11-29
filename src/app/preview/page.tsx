@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { auth } from '@/lib/auth'
-import { PublicProfile } from '@/components/PublicProfile/PublicProfile'
+import { PreviewProfile } from '@/components/PublicProfile/PreviewProfile'
 import { getPreviewProfileForUser } from '@/lib/profile/getPublicProfile'
 
 export const dynamic = 'force-dynamic'
@@ -19,5 +19,5 @@ export default async function PreviewPage() {
   const profile = await getPreviewProfileForUser(session.user.id)
   if (!profile) redirect('/dashboard')
 
-  return <PublicProfile profile={profile} />
+  return <PreviewProfile initial={profile} />
 }
