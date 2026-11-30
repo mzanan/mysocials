@@ -15,7 +15,6 @@ import {
   officialConfigured,
 } from "@/lib/ig";
 import { IG_POPUP_COOKIE } from "@/lib/ig/connectPopup";
-import { requirePublishAccess } from "@/lib/subscription";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -30,10 +29,6 @@ export async function GET(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const gate = await requirePublishAccess(session.user.id);
-  if (!gate.ok)
-    return NextResponse.json({ error: gate.reason }, { status: 402 });
 
   const state = randomUUID();
   const res = NextResponse.redirect(getAuthorizationUrl(state));
@@ -66,10 +61,6 @@ export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const gate = await requirePublishAccess(session.user.id);
-  if (!gate.ok)
-    return NextResponse.json({ error: gate.reason }, { status: 402 });
 
   const { username } = (await req.json().catch(() => ({}))) as {
     username?: string;

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { SITE_NAME } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
 export function SignupCta({ className }: { className?: string }) {
@@ -11,7 +12,7 @@ export function SignupCta({ className }: { className?: string }) {
         className,
       )}
     >
-      Create your own
+      Create your own on {SITE_NAME}
       <ArrowUpRight size={15} />
     </Link>
   )

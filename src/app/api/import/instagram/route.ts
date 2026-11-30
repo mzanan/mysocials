@@ -7,7 +7,6 @@ import { db } from '@/lib/db'
 import { tabs } from '@/lib/db/schema'
 import { importEnabled } from '@/lib/ig'
 import { claimImportJob, findActiveImportJob } from '@/lib/ig/importQuota'
-import { requirePublishAccess } from '@/lib/subscription'
 
 export const runtime = 'nodejs'
 
@@ -24,9 +23,6 @@ export async function POST(req: Request) {
   }
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const gate = await requirePublishAccess(session.user.id)
-  if (!gate.ok) return NextResponse.json({ error: gate.reason }, { status: 402 })
 
   const { tabId } = (await req.json().catch(() => ({}))) as { tabId?: string }
   if (!tabId) return NextResponse.json({ error: 'Missing tabId' }, { status: 400 })

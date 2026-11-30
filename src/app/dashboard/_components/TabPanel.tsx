@@ -24,7 +24,6 @@ export function TabPanel({
   igUsesUsername,
   igConnected,
   igUsername,
-  canImport,
 }: {
   tab: DashTab;
   index: number;
@@ -35,7 +34,6 @@ export function TabPanel({
   igUsesUsername: boolean;
   igConnected: boolean;
   igUsername: string | null;
-  canImport: boolean;
 }) {
   const { patchTab } = useDashboardStore();
   const [label, setLabel] = useState(tab.label);
@@ -119,7 +117,6 @@ export function TabPanel({
         igUsesUsername={igUsesUsername}
         igConnected={igConnected}
         igUsername={igUsername}
-        canImport={canImport}
       />
 
       <TabLinks tabId={tab.id} igUsername={igUsername} />

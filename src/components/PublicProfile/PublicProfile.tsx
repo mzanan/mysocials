@@ -67,7 +67,7 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
         className="relative flex h-dvh flex-col items-center justify-center overflow-hidden bg-app-bg"
         style={{ ['--accent-glow' as string]: profile.accent }}
       >
-        <SignupCta />
+        {profile.showBranding && <SignupCta />}
 
         <button
           type="button"
@@ -130,7 +130,7 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
           />
         </div>
 
-        <BrandFooter overlay />
+        {profile.showBranding && <BrandFooter overlay />}
         <div aria-hidden className="grain-overlay" />
       </div>
     </LazyMotion>

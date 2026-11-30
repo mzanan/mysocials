@@ -7,19 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import type { DashMedia } from "@/types/dashboard";
 import { MediaPicker } from "./MediaPicker";
-import { SubscribeLockButton } from "./SubscribeLockButton";
 import { useAvatar } from "./useAvatar";
 
 export function AvatarSection({
   initialUrl,
   instagramConnected,
   imageMedia,
-  canImport,
 }: {
   initialUrl: string | null;
   instagramConnected: boolean;
   imageMedia: DashMedia[];
-  canImport: boolean;
 }) {
   const {
     avatarUrl,
@@ -79,19 +76,16 @@ export function AvatarSection({
               <Images size={14} /> Photos
             </Button>
           )}
-          {instagramConnected &&
-            (canImport ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={useInstagramAvatar}
-              >
-                <Instagram size={14} /> Import from Instagram
-              </Button>
-            ) : (
-              <SubscribeLockButton size="sm" />
-            ))}
+          {instagramConnected && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={useInstagramAvatar}
+            >
+              <Instagram size={14} /> Import from Instagram
+            </Button>
+          )}
         </div>
         {msg && <span className="text-fg-subtle text-xs">{msg}</span>}
       </div>

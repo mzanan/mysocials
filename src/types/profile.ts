@@ -31,21 +31,6 @@ export interface ProfilePublic {
   accent: string
   theme: Theme
   hideFromSearch: boolean
+  showBranding: boolean
   tabs: TabPublic[]
-}
-
-export interface SuspendedProfilePublic {
-  status: 'suspended'
-  username: string
-  displayName: string | null
-  avatarUrl: string | null
-  accent: string
-}
-
-export type PublicProfileResult = ProfilePublic | SuspendedProfilePublic
-
-export function isSuspended(
-  p: PublicProfileResult,
-): p is SuspendedProfilePublic {
-  return 'status' in p && p.status === 'suspended'
 }

@@ -1,9 +1,12 @@
 'use client'
 
 import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { PLAN_LIMITS, type Plan, type PlanLimits } from '@/lib/plan/limits'
 import type { DashLink, DashMedia, DashTab, DashboardData } from '@/types/dashboard'
 
 type Store = {
+  plan: Plan
+  limits: PlanLimits
   tabs: DashTab[]
   links: DashLink[]
   setTabs: Dispatch<SetStateAction<DashTab[]>>
@@ -27,7 +30,16 @@ export function DashboardStore({ initial, children }: { initial: DashboardData; 
   }
 
   return (
-    <DashboardContext.Provider value={{ tabs, links, setTabs, setLinks, patchTab, setTabMedia }}>
+    <DashboardContext.Provider value={{
+        plan: initial.plan,
+        limits: PLAN_LIMITS[initial.plan],
+        tabs,
+        links,
+        setTabs,
+        setLinks,
+        patchTab,
+        setTabMedia,
+      }}>
       {children}
     </DashboardContext.Provider>
   )

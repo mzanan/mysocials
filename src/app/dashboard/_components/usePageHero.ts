@@ -5,25 +5,21 @@ import { useRouter } from 'next/navigation'
 import { setPublished, updateSearchVisibility } from '../actions'
 import { toast } from '@/lib/toast'
 import type { DashboardData } from '@/types/dashboard'
+import { useCheckout } from './useCheckout'
 
 export function usePageHero(data: DashboardData, billingEnabled: boolean) {
   const router = useRouter()
   const [published, setPublishedState] = useState(data.published)
   const [hideFromSearch, setHideFromSearch] = useState(data.hideFromSearch)
   const [error, setError] = useState<string | null>(null)
-  const [showGate, setShowGate] = useState(false)
   const [pending, startTransition] = useTransition()
+  const { checkout, loading: checkoutLoading } = useCheckout()
 
-  const hasActiveSub = data.subscriptionStatus === 'active'
-  const needsSubscription = billingEnabled && !hasActiveSub
+  const showUpgrade = billingEnabled && data.plan === 'free'
 
   function togglePublished() {
     setError(null)
     const next = !published
-    if (needsSubscription && next) {
-      setShowGate(true)
-      return
-    }
     startTransition(async () => {
       const res = await setPublished(next)
       if (!res.ok) {
@@ -54,9 +50,9 @@ export function usePageHero(data: DashboardData, billingEnabled: boolean) {
     hideFromSearch,
     error,
     pending,
-    showGate,
-    setShowGate,
-    needsSubscription,
+    showUpgrade,
+    checkout,
+    checkoutLoading,
     togglePublished,
     toggleHideFromSearch,
   }

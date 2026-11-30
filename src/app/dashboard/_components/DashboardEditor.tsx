@@ -27,7 +27,6 @@ export function DashboardEditor({
   agentEnabled: boolean;
   justCheckedOut: boolean;
 }) {
-  const canImport = !billingEnabled || data.subscriptionStatus === "active";
   return (
     <DashboardStore initial={data}>
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -52,7 +51,6 @@ export function DashboardEditor({
                 igUsesUsername={igUsesUsername}
                 igConnected={data.instagramConnected}
                 igUsername={data.instagramUsername}
-                canImport={canImport}
               />
               {agentEnabled && (
                 <AgentChat
