@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <linearGradient id="g" x1="160" y1="120" x2="880" y2="940" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#a78bfa"/>
-      <stop offset="0.55" stop-color="#818cf8"/>
-      <stop offset="1" stop-color="#6366f1"/>
-    </linearGradient>
-  </defs>
-  <rect width="1024" height="1024" rx="232" fill="url(#g)"/>
-  <line x1="402" y1="622" x2="622" y2="402" fill="none" stroke="#ffffff" stroke-width="84" stroke-linecap="round"/>
-  <circle cx="384" cy="640" r="104" fill="#ffffff"/>
-  <circle cx="640" cy="384" r="104" fill="#ffffff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><linearGradient id="g" x1="160" y1="120" x2="880" y2="940" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a78bfa"/><stop offset="0.55" stop-color="#818cf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><rect width="1024" height="1024" rx="232" fill="url(#g)"/><rect x="200" y="200" width="300" height="624" rx="70" fill="#fff"/><rect x="540" y="200" width="284" height="284" rx="70" fill="#fff" opacity="0.7"/><rect x="540" y="524" width="284" height="300" rx="70" fill="#fff" opacity="0.9"/></svg>

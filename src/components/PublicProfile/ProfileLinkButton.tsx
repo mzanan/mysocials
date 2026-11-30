@@ -16,10 +16,10 @@ export function ProfileLinkButton({ link, onClick }: { link: LinkPublic; onClick
   return (
     <Button
       variant="secondary"
-      className="group link-btn flex h-14 w-full cursor-pointer items-center justify-start gap-3 rounded-2xl px-4 text-base font-medium backdrop-blur-md"
+      className="group link-btn flex h-12 w-full cursor-pointer items-center justify-start gap-3 rounded-2xl px-4 text-sm font-medium backdrop-blur-md sm:h-14 sm:text-base"
       onClick={onClick}
     >
-      <span className={`${iconContainerClasses} text-fg-muted`}>
+      <span className={`${iconContainerClasses} shrink-0 text-fg-muted`}>
         {Icon ? (
           <Icon size={22} strokeWidth={1.8} />
         ) : network ? (
@@ -28,7 +28,7 @@ export function ProfileLinkButton({ link, onClick }: { link: LinkPublic; onClick
           <FaviconIcon url={link.url} size={22} />
         )}
       </span>
-      <span className="flex-1 text-left">{link.title}</span>
+      <span className="min-w-0 flex-1 truncate text-left">{link.title}</span>
       <ChevronRight className="link-chev size-5 -translate-x-1 text-fg-subtle opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
     </Button>
   )

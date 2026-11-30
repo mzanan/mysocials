@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/icon.svg",
-    apple: "/icon.svg",
+    apple: "/app-icon-1024.png",
   },
 };
 
