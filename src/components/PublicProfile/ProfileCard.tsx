@@ -46,8 +46,8 @@ export function ProfileCard({
         animate={{ opacity: reveal ? 1 : 0, y: reveal ? 0 : 12 }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
       >
-        <div className="flex shrink-0 flex-row-reverse items-center justify-center gap-3 pb-3 sm:gap-0 sm:pb-4 md:flex-col-reverse">
-          <div className="flex flex-col gap-2 text-center">
+        <div className="flex shrink-0 flex-row-reverse items-center justify-center gap-4 pb-3 sm:pb-4 md:flex-col-reverse md:gap-0">
+          <div className="flex min-w-0 flex-col gap-1 text-left md:gap-2 md:text-center">
             <h1 className="text-xl font-semibold tracking-tight text-fg drop-shadow-md sm:text-[1.7rem]">
               {displayName}
             </h1>
@@ -66,7 +66,7 @@ export function ProfileCard({
               </AnimatePresence>
             )}
           </div>
-          <Avatar className="mx-auto size-16 shrink-0 ring-2 ring-hairline-strong sm:size-24 md:mb-2">
+          <Avatar className="size-16 shrink-0 ring-2 ring-hairline-strong sm:size-24 md:mx-auto md:mb-2">
             {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={displayName} />}
             <AvatarFallback className="text-2xl">
               {displayName.charAt(0).toUpperCase()}
