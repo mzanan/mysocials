@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SettingRow } from "@/components/ui/SettingRow";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
+import { PLAN_LIMITS, PRO_PRICE } from "@/lib/plan/limits";
+import { SITE_NAME } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import type { DashboardData } from "@/types/dashboard";
-import { SubscribeGate } from "./SubscribeGate";
 import { usePageHero } from "./usePageHero";
 
 export function PageHero({
@@ -23,13 +25,7 @@ export function PageHero({
   const hero = usePageHero(data, billingEnabled);
 
   return (
-    <>
-      <SubscribeGate
-        username={data.username}
-        open={hero.showGate}
-        onOpenChange={hero.setShowGate}
-      />
-      <Card className="p-5 sm:p-8">
+    <Card className="p-5 sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <Badge>
@@ -80,16 +76,29 @@ export function PageHero({
               disabled={hero.pending}
               className="flex-1 sm:flex-none"
             >
-              {hero.needsSubscription
-                ? "Subscribe to publish"
-                : hero.published
-                  ? "Unpublish"
-                  : "Publish page"}
+              {hero.published ? "Unpublish" : "Publish page"}
             </Button>
           </div>
         </div>
 
-        <div className="border-hairline-subtle mt-6 border-t pt-6">
+        <div className="border-hairline-subtle mt-6 flex flex-col gap-3 border-t pt-6">
+          {hero.showUpgrade && (
+            <SettingRow
+              title={`Remove ${SITE_NAME} branding`}
+              description={`Pro hides the ${SITE_NAME} badge and footer and raises your limits to ${PLAN_LIMITS.pro.images} photos and ${PLAN_LIMITS.pro.videos} videos.`}
+              control={
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={hero.checkout}
+                  disabled={hero.checkoutLoading}
+                  className="shrink-0"
+                >
+                  {hero.checkoutLoading ? <Spinner className="size-4" /> : `Go Pro, ${PRO_PRICE}`}
+                </Button>
+              }
+            />
+          )}
           <SettingRow
             title="Hide from search engines"
             description="Your page still works for anyone with the link, but Google and other search engines won't list it."
@@ -103,6 +112,5 @@ export function PageHero({
           />
         </div>
       </Card>
-    </>
   );
 }

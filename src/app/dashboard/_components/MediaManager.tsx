@@ -32,14 +32,13 @@ import { Text } from "@/components/ui/text";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { useDragSensors } from "@/hooks/useDragSensors";
-import { MAX_IMAGES_PER_USER, MAX_VIDEOS_PER_USER } from "@/lib/media/limits";
+import { mediaLimit, mediaLimitMessage } from "@/lib/plan/limits";
 import type { DashMedia, DashTab } from "@/types/dashboard";
 import { useDashboardStore } from "./DashboardStore";
 import { useImageUploader } from "./useImageUploader";
 import { useInstagramImport } from "./useInstagramImport";
 import { InstagramConnectButton } from "./InstagramConnectButton";
 import { InstagramDisconnectButton } from "./InstagramDisconnectButton";
-import { AddMediaOptions } from "./AddMediaOptions";
 import { useMediaManager } from "./useMediaManager";
 
 function SortableMedia({
@@ -236,14 +235,12 @@ export function MediaManager({
   igUsesUsername,
   igConnected,
   igUsername,
-  canImport,
 }: {
   tab: DashTab;
   instagramEnabled: boolean;
   igUsesUsername: boolean;
   igConnected: boolean;
   igUsername: string | null;
-  canImport: boolean;
 }) {
   const {
     busy,
@@ -257,7 +254,7 @@ export function MediaManager({
     clearAll,
   } = useMediaManager(tab);
   const up = useImageUploader(tab);
-  const { tabs } = useDashboardStore();
+  const { tabs, plan, limits } = useDashboardStore();
   const imgRef = useRef<HTMLInputElement>(null);
   const { importing, progress, start: onImport } = useInstagramImport(tab.id);
   const sensors = useDragSensors();
@@ -270,13 +267,12 @@ export function MediaManager({
   const pendingImages = up.items.filter((it) => it.status !== "done");
   const pendingVideos = videoItems.filter((it) => it.status !== "done");
   const hasPending = pendingImages.length > 0 || pendingVideos.length > 0;
-  const cap = tab.type === "video" ? MAX_VIDEOS_PER_USER : MAX_IMAGES_PER_USER;
+  const kind = tab.type === "video" ? "video" : "image";
+  const cap = mediaLimit(limits, kind);
   const usedCount = tabs.reduce(
     (n, t) =>
       n +
-      t.media.filter((m) =>
-        tab.type === "video" ? m.kind === "video" : m.kind === "image",
-      ).length,
+      t.media.filter((m) => m.kind === kind).length,
     0,
   );
   const atCap = usedCount >= cap;
@@ -306,7 +302,9 @@ export function MediaManager({
           </Text>
         </div>
         <Text variant="caption">
-          {tab.type === "video"
+          {atCap && plan === "free"
+            ? mediaLimitMessage(plan, kind, usedCount)
+            : tab.type === "video"
             ? "Upload videos to feature in this tab."
             : !instagramEnabled
               ? "Upload photos to show in this tab."
@@ -347,12 +345,6 @@ export function MediaManager({
             <Upload size={14} /> {busy ? "Add more" : "Add video"}
           </Button>
         </div>
-      ) : instagramEnabled && !canImport ? (
-        <AddMediaOptions
-          onPickPhotos={() => imgRef.current?.click()}
-          uploading={up.active}
-          disabled={atCap}
-        />
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Button

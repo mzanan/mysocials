@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ig_connections, profiles } from "@/lib/db/schema";
 import { importEnabled, igMode } from "@/lib/ig";
-import { billingEnabled } from "@/lib/subscription";
+import { billingEnabled, planFor } from "@/lib/subscription";
 import { syncSubscriptionFromPolar } from "@/lib/polar";
 import { agentEnabled } from "@/lib/agent/planner";
 import { toDashMedia } from "@/lib/media/toDashMedia";
@@ -58,6 +58,7 @@ export default async function DashboardPage({
     published: profile.published,
     hideFromSearch: profile.hide_from_search,
     subscriptionStatus: profile.subscription_status,
+    plan: planFor(profile),
     instagramConnected: Boolean(igConn),
     instagramUsername: igConn?.username ?? null,
     tabs: profile.tabs.map((t) => ({

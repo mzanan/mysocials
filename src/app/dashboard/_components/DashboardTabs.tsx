@@ -15,6 +15,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { createTab, deleteTab, reorderTabs } from "../actions";
+import { atTabLimit, tabLimitMessage } from "@/lib/plan/limits";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -61,22 +62,24 @@ export function DashboardTabs({
   igUsesUsername,
   igConnected,
   igUsername,
-  canImport,
 }: {
   data: DashboardData;
   instagramEnabled: boolean;
   igUsesUsername: boolean;
   igConnected: boolean;
   igUsername: string | null;
-  canImport: boolean;
 }) {
-  const { tabs, setTabs } = useDashboardStore();
+  const { tabs, setTabs, limits } = useDashboardStore();
   const [active, setActive] = useState("profile");
   const [pending, startTransition] = useTransition();
   const tabBarRef = useHorizontalWheelScroll<HTMLDivElement>();
   const sensors = useDragSensors();
 
   function addTab() {
+    if (atTabLimit(limits, tabs.length)) {
+      toast.error(tabLimitMessage(limits));
+      return;
+    }
     const tempId = crypto.randomUUID();
     const optimistic: DashTab = {
       id: tempId,
@@ -179,7 +182,7 @@ export function DashboardTabs({
       </div>
 
       <TabsContent value="profile">
-        <ProfileSection data={data} canImport={canImport} />
+        <ProfileSection data={data} />
       </TabsContent>
 
       {tabs.map((t, i) => (
@@ -195,7 +198,6 @@ export function DashboardTabs({
               igUsesUsername={igUsesUsername}
               igConnected={igConnected}
               igUsername={igUsername}
-              canImport={canImport}
             />
           </Card>
         </TabsContent>

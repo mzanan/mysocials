@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import { profiles } from '@/lib/db/schema'
+import { PLAN_LIMITS, type Plan, type PlanLimits } from '@/lib/plan/limits'
 
 export type SubscriptionStatus =
   | 'active'
@@ -35,13 +36,19 @@ export function billingEnabled(): boolean {
   )
 }
 
-export async function requirePublishAccess(
-  userId: string,
-): Promise<{ ok: true } | { ok: false; reason: string }> {
-  if (!billingEnabled()) return { ok: true }
-  const p = await db.query.profiles.findFirst({ where: eq(profiles.user_id, userId) })
-  if (!p) return { ok: false, reason: 'Profile not found' }
-  return hasActiveSubscription(p)
-    ? { ok: true }
-    : { ok: false, reason: 'Subscribe to publish your page.' }
+export function planFor(p: SubscriptionState): Plan {
+  return !billingEnabled() || hasActiveSubscription(p) ? 'pro' : 'free'
+}
+
+export async function getUserPlan(userId: string): Promise<Plan> {
+  const p = await db.query.profiles.findFirst({
+    where: eq(profiles.user_id, userId),
+    columns: { subscription_status: true, subscription_current_period_end: true },
+  })
+  return p ? planFor(p) : 'free'
+}
+
+export async function getUserLimits(userId: string): Promise<{ plan: Plan; limits: PlanLimits }> {
+  const plan = await getUserPlan(userId)
+  return { plan, limits: PLAN_LIMITS[plan] }
 }

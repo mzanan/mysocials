@@ -23,6 +23,7 @@ export interface DashLink {
 }
 
 import type { Theme } from '@/lib/appearance'
+import type { Plan } from '@/lib/plan/limits'
 
 export interface DashboardData {
   username: string
@@ -34,6 +35,7 @@ export interface DashboardData {
   published: boolean
   hideFromSearch: boolean
   subscriptionStatus: string | null
+  plan: Plan
   instagramConnected: boolean
   instagramUsername: string | null
   tabs: DashTab[]

@@ -9,7 +9,8 @@ import { ig_connections, import_jobs, media } from '@/lib/db/schema'
 import { igProvider, IgAuthError, stillUrl } from '@/lib/ig'
 import { ingestImageBuffer } from '@/lib/media-ingest'
 import { toDashMedia } from '@/lib/media/toDashMedia'
-import { MAX_IMAGES_PER_USER, countUserMedia } from '@/lib/media-quota'
+import { countUserMedia } from '@/lib/media-quota'
+import { getUserLimits } from '@/lib/subscription'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -88,15 +89,16 @@ export async function POST(req: Request) {
   }
 
   try {
+    const { limits } = await getUserLimits(session.user.id)
     if (step === 'pending') {
       const conn = await db.query.ig_connections.findFirst({
         where: eq(ig_connections.user_id, session.user.id),
       })
       if (!conn) throw new Error('Instagram not connected')
 
-      const headroom = MAX_IMAGES_PER_USER - (await countUserMedia(session.user.id, 'image'))
+      const headroom = limits.images - (await countUserMedia(session.user.id, 'image'))
       if (headroom <= 0) {
-        throw new Error(`You already have ${MAX_IMAGES_PER_USER} photos. Delete some to import more.`)
+        throw new Error(`You already have ${limits.images} photos. Delete some to import more.`)
       }
 
       const items = await igProvider().fetchMedia(
@@ -147,7 +149,7 @@ export async function POST(req: Request) {
           const row = await ingestImageBuffer(buf, {
             userId: session.user.id,
             tabId: job.tab_id,
-            maxImages: MAX_IMAGES_PER_USER,
+            maxImages: limits.images,
             position: item.position,
           })
           return row

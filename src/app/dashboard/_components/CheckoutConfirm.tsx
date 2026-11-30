@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogClose } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
+import { SITE_NAME } from "@/lib/seo";
 
 const POLL_INTERVAL_MS = 1500;
 const MAX_ATTEMPTS = 20;
@@ -111,9 +112,9 @@ export function CheckoutConfirm({
                 You’re all set
               </Text>
               <Text variant="body">
-                Thanks for subscribing.
+                Thanks for going Pro.
                 <br />
-                Your profile is now active and published.
+                Your page is published without {SITE_NAME} branding.
               </Text>
             </div>
             <div className="flex w-full flex-col gap-2">

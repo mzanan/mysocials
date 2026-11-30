@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Lock, Check } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
+import { PRO_PRICE } from "@/lib/plan/limits";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,16 +28,16 @@ export function AuthForm({
           <div className="flex flex-col items-center gap-2 lg:items-start">
             <div className="flex items-center gap-2.5">
               <Badge variant="accent">
-                <Lock className="size-3.5" />
-                $3/month
+                <Check className="size-3.5" />
+                Free to publish
               </Badge>
               <Badge variant="accent">
-                <Check className="size-3.5" />
-                Cancel anytime
+                <Sparkles className="size-3.5" />
+                Pro {PRO_PRICE}
               </Badge>
             </div>
             <Text variant="caption" className="text-center lg:text-left">
-              Start building your page now. Subscribe to publish.
+              Build and publish your page for free. Go Pro to remove the branding.
             </Text>
           </div>
 

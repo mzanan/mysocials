@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ContactEmailLink } from '@/components/legal/ContactEmailLink'
 import { LegalPage, LegalSection } from '@/components/legal/LegalPage'
+import { PRO_PRICE } from '@/lib/plan/limits'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -29,9 +30,10 @@ export default function TermsPage() {
 
       <LegalSection title="Subscription and billing">
         <p>
-          Publishing your page requires an active subscription of $3/month, billed through Polar. It
-          renews automatically until you cancel. You can cancel anytime and keep access until the end of
-          the paid period. Partial periods are not refunded.
+          Publishing your page is free, with Livemural branding and limits on tabs, photos and videos.
+          Pro costs {PRO_PRICE}, billed through Polar, and removes the branding and raises the limits. It renews automatically until you cancel. You can cancel anytime and keep Pro
+          until the end of the paid period; after that your page stays online on the free plan, showing
+          only what fits its limits. Nothing you uploaded is deleted. Partial periods are not refunded.
         </p>
       </LegalSection>
 

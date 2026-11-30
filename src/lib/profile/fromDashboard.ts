@@ -1,5 +1,6 @@
 import type { DashboardData, DashLink, DashTab } from '@/types/dashboard'
 import type { LinkPublic, ProfilePublic } from '@/types/profile'
+import { PLAN_LIMITS } from '@/lib/plan/limits'
 import { buildPublicTabs } from './publicTabs'
 
 export const PREVIEW_UPDATE_MESSAGE = 'livemural-preview-update'
@@ -24,6 +25,7 @@ export function dashboardToPublicProfile(
     accent: data.accent,
     theme: data.theme,
     hideFromSearch: data.hideFromSearch,
+    showBranding: data.plan === 'free',
     tabs: buildPublicTabs(
       tabs.map((t) => ({
         id: t.id,
@@ -33,6 +35,7 @@ export function dashboardToPublicProfile(
         links: links.filter((l) => l.tabId === t.id).map(toLinkPublic),
       })),
       globalLinks,
+      PLAN_LIMITS[data.plan],
     ),
   }
 }

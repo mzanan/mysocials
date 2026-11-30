@@ -7,7 +7,7 @@ import { and, eq } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { tabs } from '@/lib/db/schema'
-import { MAX_VIDEOS_PER_USER, countUserMedia } from '@/lib/media-quota'
+import { checkMediaQuota } from '@/lib/media-quota'
 import { storage } from '@/lib/storage'
 
 export const runtime = 'nodejs'
@@ -24,12 +24,10 @@ export async function POST(req: Request) {
   })
   if (!tab) return NextResponse.json({ error: 'Tab not found' }, { status: 404 })
 
-  const existing = await countUserMedia(session.user.id, 'video')
-  if (existing >= MAX_VIDEOS_PER_USER) {
+  const quota = await checkMediaQuota(session.user.id, 'video')
+  if (!quota.ok) {
     return NextResponse.json(
-      {
-        error: `Video limit reached (${existing}/${MAX_VIDEOS_PER_USER}). Delete some to add more.`,
-      },
+      { error: quota.message },
       { status: 409 },
     )
   }

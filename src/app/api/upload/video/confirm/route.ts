@@ -1,11 +1,13 @@
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { media, tabs } from '@/lib/db/schema'
-import { MAX_VIDEOS_PER_USER, countUserMedia } from '@/lib/media-quota'
+import { tabs } from '@/lib/db/schema'
+import { insertVideoWithinCap } from '@/lib/media-ingest'
+import { checkMediaQuota } from '@/lib/media-quota'
+import { mediaLimitMessage } from '@/lib/plan/limits'
 import { sanitizeVideoDimensions } from '@/lib/media/video'
 import { storage } from '@/lib/storage'
 
@@ -36,37 +38,33 @@ export async function POST(req: Request) {
   })
   if (!tab) return NextResponse.json({ error: 'Tab not found' }, { status: 404 })
 
-  const existing = await countUserMedia(session.user.id, 'video')
-  if (existing >= MAX_VIDEOS_PER_USER) {
+  const quota = await checkMediaQuota(session.user.id, 'video')
+  if (!quota.ok) {
     await storage.delete(clipKey).catch(() => {})
     if (posterKey) await storage.delete(posterKey).catch(() => {})
     return NextResponse.json(
-      {
-        error: `Video limit reached (${existing}/${MAX_VIDEOS_PER_USER}). Delete some to add more.`,
-      },
+      { error: quota.message },
       { status: 409 },
     )
   }
 
-  const [{ max }] = await db
-    .select({ max: sql<number>`coalesce(max(${media.position}), -1)` })
-    .from(media)
-    .where(eq(media.tab_id, tabId))
-
-  const [row] = await db
-    .insert(media)
-    .values({
-      tab_id: tabId,
-      kind: 'video',
-      r2_key: clipKey,
-      url: storage.publicUrl(clipKey),
-      width: dims?.width ?? null,
-      height: dims?.height ?? null,
-      poster_key: posterKey ?? null,
-      poster_url: posterKey ? storage.publicUrl(posterKey) : null,
-      position: (max ?? -1) + 1,
-    })
-    .returning()
+  const row = await insertVideoWithinCap({
+    userId: session.user.id,
+    tabId,
+    maxVideos: quota.limits.videos,
+    clipKey,
+    posterKey: posterKey ?? null,
+    width: dims?.width ?? null,
+    height: dims?.height ?? null,
+  })
+  if (!row) {
+    await storage.delete(clipKey).catch(() => {})
+    if (posterKey) await storage.delete(posterKey).catch(() => {})
+    return NextResponse.json(
+      { error: mediaLimitMessage(quota.plan, 'video', quota.limits.videos) },
+      { status: 409 },
+    )
+  }
 
   return NextResponse.json({ media: row })
 }

@@ -151,10 +151,8 @@ function AccentField({
 
 export function ProfileSection({
   data,
-  canImport,
 }: {
   data: DashboardData;
-  canImport: boolean;
 }) {
   const {
     displayName,
@@ -177,7 +175,6 @@ export function ProfileSection({
             initialUrl={data.avatarUrl}
             instagramConnected={data.instagramConnected}
             imageMedia={getImageMedia(data)}
-            canImport={canImport}
           />
 
           <div className="grid gap-4 sm:grid-cols-2">

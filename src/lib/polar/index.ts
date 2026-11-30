@@ -41,17 +41,12 @@ async function markActive(
     .where(eq(profiles.user_id, userId))
 }
 
-async function markInactive(
-  userId: string,
-  status: 'canceled' | 'revoked',
-  opts?: { unpublish?: boolean },
-) {
+async function markInactive(userId: string, status: 'canceled' | 'revoked') {
   await db
     .update(profiles)
     .set({
       subscription_status: status,
       subscription_current_period_end: null,
-      ...(opts?.unpublish ? { published: false } : {}),
     })
     .where(eq(profiles.user_id, userId))
 }
@@ -144,7 +139,7 @@ export function buildPolarPlugin() {
         onSubscriptionRevoked: async ({ data }) => {
           const userId = data.customer?.externalId
           if (!userId) return
-          await markInactive(userId, 'revoked', { unpublish: true })
+          await markInactive(userId, 'revoked')
           revalidatePath('/dashboard')
         },
       }),

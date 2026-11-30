@@ -6,7 +6,8 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { tabs } from '@/lib/db/schema'
 import { ingestImageBuffer } from '@/lib/media-ingest'
-import { MAX_IMAGES_PER_USER, countUserMedia } from '@/lib/media-quota'
+import { checkMediaQuota } from '@/lib/media-quota'
+import { mediaLimitMessage } from '@/lib/plan/limits'
 
 export const runtime = 'nodejs'
 
@@ -33,6 +34,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `${tooBig.name} is too large` }, { status: 413 })
   }
 
+  const quota = await checkMediaQuota(session.user.id, 'image')
+  if (!quota.ok) return NextResponse.json({ error: quota.message }, { status: 409 })
+  const { plan, limits } = quota
   const created = []
   for (const file of files) {
     try {
@@ -40,14 +44,11 @@ export async function POST(req: Request) {
       const row = await ingestImageBuffer(input, {
         userId: session.user.id,
         tabId,
-        maxImages: MAX_IMAGES_PER_USER,
+        maxImages: limits.images,
       })
       if (!row) {
-        const existing = await countUserMedia(session.user.id, 'image')
         return NextResponse.json(
-          {
-            error: `Photo limit reached (${existing}/${MAX_IMAGES_PER_USER}). Delete some to add more.`,
-          },
+          { error: mediaLimitMessage(plan, 'image', limits.images) },
           { status: 409 },
         )
       }

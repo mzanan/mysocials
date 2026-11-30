@@ -7,13 +7,10 @@ import { decryptSecret } from "@/lib/crypto";
 import { db } from "@/lib/db";
 import { ig_connections, media } from "@/lib/db/schema";
 import { fetchApifyProfile, fetchProfile, igMode } from "@/lib/ig";
-import { requirePublishAccess } from "@/lib/subscription";
 import { requireUserId, revalidate, type AvatarResult } from "./_helpers";
 
 export async function setAvatarFromInstagram(): Promise<AvatarResult> {
   const uid = await requireUserId();
-  const gate = await requirePublishAccess(uid);
-  if (!gate.ok) return { ok: false, error: gate.reason };
   const conn = await db.query.ig_connections.findFirst({
     where: eq(ig_connections.user_id, uid),
   });
