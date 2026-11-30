@@ -24,7 +24,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       locale: 'en_US',
       title: name,
       description,
-      ...(profile.avatarUrl ? { images: [profile.avatarUrl] } : {}),
     },
     alternates: { canonical: `/${profile.username}` },
     ...(profile.hideFromSearch ? { robots: { index: false, follow: true } } : {}),
