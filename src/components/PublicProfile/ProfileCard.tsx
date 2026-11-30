@@ -23,23 +23,32 @@ export function ProfileCard({
 }) {
   const displayName = profile.displayName || profile.username
   const multiTab = tabs.length > 1
-  const activeIndex = Math.max(
-    0,
-    tabs.findIndex((t) => t.id === activeTabId),
-  )
 
   return (
-    <div className="relative mx-auto w-[340px] max-w-[calc(100vw-2rem)] rounded-3xl shadow-glass-lg">
-      <div className="absolute inset-0 rounded-3xl border border-hairline-strong bg-app-bg/55 backdrop-blur-2xl [box-shadow:inset_0_1px_0_0_rgba(255,255,255,0.18)]" />
+    <div className="relative mx-auto flex max-h-[calc(100dvh-9rem)] w-[300px] max-w-[calc(100vw-3rem)] flex-col rounded-3xl sm:w-[340px]">
       <m.div
-        className="relative p-8"
+        aria-hidden
+        className="absolute inset-0 rounded-3xl shadow-glass-lg"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: reveal ? 1 : 0 }}
+        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+      />
+      <m.div
+        aria-hidden
+        className="absolute inset-0 rounded-3xl border border-hairline-strong bg-app-bg/25 backdrop-blur-md backdrop-saturate-150 [box-shadow:inset_0_1px_0_0_rgba(255,255,255,0.22)]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: reveal ? 1 : 0 }}
+        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+      />
+      <m.div
+        className="relative flex min-h-0 flex-col p-5 sm:p-8"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: reveal ? 1 : 0, y: reveal ? 0 : 12 }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
       >
-        <div className="flex flex-row-reverse items-center justify-center pb-4 md:flex-col-reverse">
+        <div className="flex shrink-0 flex-row-reverse items-center justify-center gap-3 pb-3 sm:gap-0 sm:pb-4 md:flex-col-reverse">
           <div className="flex flex-col gap-2 text-center">
-            <h1 className="text-[1.7rem] font-semibold tracking-tight text-fg drop-shadow-md">
+            <h1 className="text-xl font-semibold tracking-tight text-fg drop-shadow-md sm:text-[1.7rem]">
               {displayName}
             </h1>
             {profile.bio && (
@@ -50,14 +59,14 @@ export function ProfileCard({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -20, scale: 0.95 }}
                   transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-                  className="whitespace-pre-line text-sm tracking-wide text-fg-muted drop-shadow-md"
+                  className="whitespace-pre-line text-xs tracking-wide text-fg-muted drop-shadow-md sm:text-sm"
                 >
                   {profile.bio}
                 </m.p>
               </AnimatePresence>
             )}
           </div>
-          <Avatar className="mx-auto h-24 w-24 ring-2 ring-hairline-strong md:mb-2">
+          <Avatar className="mx-auto size-16 shrink-0 ring-2 ring-hairline-strong sm:size-24 md:mb-2">
             {profile.avatarUrl && <AvatarImage src={profile.avatarUrl} alt={displayName} />}
             <AvatarFallback className="text-2xl">
               {displayName.charAt(0).toUpperCase()}
@@ -65,24 +74,14 @@ export function ProfileCard({
           </Avatar>
         </div>
 
-        <Tabs value={activeTabId} onValueChange={setActiveTabId} className="w-full">
+        <Tabs value={activeTabId} onValueChange={setActiveTabId} className="min-h-0 w-full flex-1 gap-0">
           {multiTab && (
-            <TabsList
-              className="relative mb-6 grid h-11 w-full rounded-xl border border-hairline bg-surface p-1 backdrop-blur-md"
-              style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}
-            >
-              <m.span
-                aria-hidden
-                className="absolute inset-y-1 left-1 rounded-lg border border-hairline-strong bg-surface-stronger shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
-                style={{ width: `calc(${100 / tabs.length}% - 0.25rem)` }}
-                animate={{ x: `${activeIndex * 100}%` }}
-                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              />
+            <TabsList className="no-scrollbar mb-4 flex h-10 w-full shrink-0 justify-start overflow-x-auto rounded-xl border border-hairline bg-surface p-1 backdrop-blur-md sm:mb-6 sm:h-11">
               {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="relative z-10 bg-transparent text-fg-subtle shadow-none transition-colors hover:text-fg data-[state=active]:bg-transparent data-[state=active]:text-fg data-[state=active]:shadow-none"
+                  className="h-full min-w-fit flex-1 shrink-0 rounded-lg px-3 text-fg-subtle shadow-none transition-colors hover:text-fg data-[state=active]:border-hairline-strong data-[state=active]:bg-surface-stronger data-[state=active]:text-fg data-[state=active]:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -91,7 +90,11 @@ export function ProfileCard({
           )}
 
           {tabs.map((tab) => (
-            <TabsContent key={tab.id} value={tab.id} className="space-y-3">
+            <TabsContent
+              key={tab.id}
+              value={tab.id}
+              className="thin-scrollbar -mr-2 min-h-0 space-y-2 overflow-y-auto pr-2 sm:space-y-3"
+            >
               {tab.links.map((link) => (
                 <ProfileLinkButton
                   key={`${tab.id}-${link.url}`}

@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react'
-import { LazyMotion, domAnimation } from 'motion/react'
-import { Moon, Sun } from 'lucide-react'
+import { LazyMotion, domAnimation, m } from 'motion/react'
+import { Eye, EyeOff, Moon, Sun } from 'lucide-react'
 import { usePublicProfile } from './usePublicProfile'
 import { ProfileCard } from './ProfileCard'
 import { PersonalBackground } from '@/components/Backgrounds/PersonalBackground/PersonalBackground'
 import { VideoWall } from '@/components/Backgrounds/VideoWall/VideoWall'
 import { BrandFooter } from '@/components/ui/BrandFooter'
+import { Button } from '@/components/ui/button'
 import { SignupCta } from '@/components/ui/SignupCta'
 import type { Theme } from '@/lib/appearance'
 import type { ProfilePublic } from '@/types/profile'
@@ -34,7 +35,15 @@ function setPubTheme(next: Theme) {
 }
 
 export function PublicProfile({ profile }: { profile: ProfilePublic }) {
-  const { tabs, activeTabId, setActiveTabId, handleLinkClick } = usePublicProfile(profile)
+  const {
+    tabs,
+    activeTabId,
+    setActiveTabId,
+    handleLinkClick,
+    cardHidden,
+    toggleCard,
+    handleStageClick,
+  } = usePublicProfile(profile)
 
   const [everActivated, setEverActivated] = useState<Set<string>>(() => new Set([activeTabId]))
   if (!everActivated.has(activeTabId)) {
@@ -66,17 +75,24 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
         data-theme={theme}
         className="relative flex h-dvh flex-col items-center justify-center overflow-hidden bg-app-bg"
         style={{ ['--accent-glow' as string]: profile.accent }}
+        onClick={handleStageClick}
       >
         {profile.showBranding && <SignupCta />}
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label="Toggle theme"
-          className="absolute right-4 top-4 z-30 grid h-9 w-9 place-items-center rounded-full border border-hairline-strong bg-surface text-fg-muted backdrop-blur-md transition hover:text-fg"
-        >
-          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
+        <div className="absolute right-4 top-4 z-30 flex gap-2">
+          <Button
+            variant="glass"
+            size="icon"
+            onClick={toggleCard}
+            aria-label={cardHidden ? 'Show profile' : 'Hide profile'}
+            aria-pressed={cardHidden}
+          >
+            {cardHidden ? <Eye /> : <EyeOff />}
+          </Button>
+          <Button variant="glass" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
+            {theme === 'dark' ? <Sun /> : <Moon />}
+          </Button>
+        </div>
 
         {tabs.map((tab) =>
           everActivated.has(tab.id) ? (
@@ -113,22 +129,36 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
           className="pointer-events-none fixed inset-0 z-[5] bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.6)_100%)]"
         />
 
-        <div
+        <m.div
+          data-card
           className="relative z-10 flex flex-col items-center justify-center"
           style={{
             visibility: showCard ? 'visible' : 'hidden',
-            pointerEvents: showCard ? 'auto' : 'none',
+            pointerEvents: showCard && !cardHidden ? 'auto' : 'none',
           }}
+          animate={{ scale: cardHidden ? 0.96 : 1 }}
+          transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
         >
           <ProfileCard
-            reveal={showCard}
+            reveal={showCard && !cardHidden}
             profile={profile}
             tabs={tabs}
             activeTabId={activeTabId}
             setActiveTabId={setActiveTabId}
             handleLinkClick={handleLinkClick}
           />
-        </div>
+        </m.div>
+
+        {cardHidden && (
+          <Button
+            variant="glass"
+            size="pill"
+            onClick={toggleCard}
+            className="absolute bottom-20 z-30 lg:bottom-24"
+          >
+            <Eye /> Show profile
+          </Button>
+        )}
 
         {profile.showBranding && <BrandFooter overlay />}
         <div aria-hidden className="grain-overlay" />

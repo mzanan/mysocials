@@ -14,6 +14,8 @@ const buttonVariants = cva(
         ghost: "text-fg-muted hover:bg-hover hover:text-fg",
         danger: "text-danger hover:bg-danger/12 hover:text-danger",
         overlay: "text-white/80 hover:bg-white/15 hover:text-white",
+        glass:
+          "rounded-full border border-hairline-strong bg-surface text-fg-muted backdrop-blur-md hover:text-fg",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -22,6 +24,7 @@ const buttonVariants = cva(
         auth: "h-12 rounded-xl px-5 text-[15px]",
         icon: "size-9",
         iconSm: "size-7 rounded-md",
+        pill: "h-9 rounded-full px-4 has-[>svg]:px-4",
       },
     },
     defaultVariants: {
