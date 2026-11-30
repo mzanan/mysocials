@@ -51,11 +51,6 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
   }
 
   const [showCard, setShowCard] = useState(false)
-  const [cardTabId, setCardTabId] = useState(activeTabId)
-  if (cardTabId !== activeTabId) {
-    setCardTabId(activeTabId)
-    setShowCard(false)
-  }
   const revealCard = useCallback(() => setShowCard(true), [])
 
   const storedTheme = useSyncExternalStore(subscribePubTheme, getPubTheme, () => null)
@@ -67,7 +62,7 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
   useEffect(() => {
     const t = setTimeout(() => setShowCard(true), 4000)
     return () => clearTimeout(t)
-  }, [activeTabId])
+  }, [])
 
   return (
     <LazyMotion features={domAnimation}>
