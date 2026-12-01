@@ -19,7 +19,7 @@ Live: [links.itsmatias.com](https://links.itsmatias.com)
 
 ## Stack
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, motion, better-auth, Drizzle + libSQL/Turso, Polar, Cloudflare R2, dnd-kit.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, motion, better-auth, Drizzle + Postgres (Neon, row-level security), Polar, Cloudflare R2, dnd-kit.
 
 ## Setup
 
@@ -27,7 +27,8 @@ Requires Node.js 20+.
 
 ```bash
 npm install
-npm run db:migrate   # fresh local.db only
+npm run db:migrate   # as the owner role (DATABASE_URL_OWNER)
+npm run db:create-app-role
 npm run dev
 ```
 
@@ -39,8 +40,9 @@ Secrets live in Infisical (`.infisical.json`). Minimum for local dev:
 
 | Variable | Purpose |
 |---|---|
-| `TURSO_DATABASE_URL` | `file:local.db` in dev, Turso URL in prod |
-| `TURSO_AUTH_TOKEN` | Turso only |
+| `DATABASE_URL` | runtime role (member of `app_rw`, no RLS bypass), pooled host; the only DB variable in Vercel |
+| `DATABASE_URL_OWNER` | owner role, direct host; local only, for migrations and scripts |
+| `APP_ROLE_NAME`, `APP_ROLE_PASSWORD` | read by `db:create-app-role` to create or update the runtime role |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL` | auth |
 | `NEXT_PUBLIC_SITE_URL` | canonical site URL |
 | `STORAGE_DRIVER` | `local` (dev) or `r2` (prod) |
@@ -62,10 +64,12 @@ npm run dev          # dev server on port 3030
 npm run build        # production build
 npm run start        # serve the build
 npm run lint         # eslint
+npm test             # RLS and data-layer tests on an embedded Postgres
 npm run format       # prettier
 npm run db:generate  # drizzle migration from schema
 npm run db:migrate   # apply migrations
 npm run db:studio    # drizzle studio
+npm run db:copy-turso  # one-shot Turso copy: dry run by default, --apply commits
 npm run make-admin <email>
 ```
 

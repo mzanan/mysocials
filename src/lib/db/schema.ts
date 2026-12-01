@@ -1,68 +1,103 @@
 import { relations, sql } from 'drizzle-orm'
-import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import {
+  bigint,
+  boolean,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core'
 
-export const user = sqliteTable('user', {
+export const NOW_ISO = sql`to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
+
+const at = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' })
+
+const createdAt = () => text('created_at').notNull().default(NOW_ISO)
+
+const updatedAt = () =>
+  text('updated_at')
+    .notNull()
+    .default(NOW_ISO)
+    .$onUpdate(() => new Date().toISOString())
+
+export const user = pgTable('user', {
   id: text('id').primaryKey(),
   name: text('name'),
   email: text('email').notNull().unique(),
-  emailVerified: integer('emailVerified', { mode: 'boolean' }).notNull().default(false),
+  emailVerified: boolean('emailVerified').notNull().default(false),
   image: text('image'),
   role: text('role').notNull().default('user'),
-  banned: integer('banned', { mode: 'boolean' }).notNull().default(false),
+  banned: boolean('banned').notNull().default(false),
   banReason: text('banReason'),
-  banExpires: integer('banExpires', { mode: 'timestamp_ms' }),
-  createdAt: integer('createdAt', { mode: 'timestamp_ms' }).notNull(),
-  updatedAt: integer('updatedAt', { mode: 'timestamp_ms' }).notNull(),
+  banExpires: at('banExpires'),
+  createdAt: at('createdAt').notNull(),
+  updatedAt: at('updatedAt').notNull(),
 })
 
-export const session = sqliteTable('session', {
-  id: text('id').primaryKey(),
-  expiresAt: integer('expiresAt', { mode: 'timestamp_ms' }).notNull(),
-  token: text('token').notNull().unique(),
-  createdAt: integer('createdAt', { mode: 'timestamp_ms' }).notNull(),
-  updatedAt: integer('updatedAt', { mode: 'timestamp_ms' }).notNull(),
-  ipAddress: text('ipAddress'),
-  userAgent: text('userAgent'),
-  userId: text('userId')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  impersonatedBy: text('impersonatedBy'),
-})
+export const session = pgTable(
+  'session',
+  {
+    id: text('id').primaryKey(),
+    expiresAt: at('expiresAt').notNull(),
+    token: text('token').notNull().unique(),
+    createdAt: at('createdAt').notNull(),
+    updatedAt: at('updatedAt').notNull(),
+    ipAddress: text('ipAddress'),
+    userAgent: text('userAgent'),
+    userId: text('userId')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    impersonatedBy: text('impersonatedBy'),
+  },
+  (t) => [index('session_user_idx').on(t.userId)],
+)
 
-export const account = sqliteTable('account', {
-  id: text('id').primaryKey(),
-  accountId: text('accountId').notNull(),
-  providerId: text('providerId').notNull(),
-  userId: text('userId')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  accessToken: text('accessToken'),
-  refreshToken: text('refreshToken'),
-  idToken: text('idToken'),
-  accessTokenExpiresAt: integer('accessTokenExpiresAt', { mode: 'timestamp_ms' }),
-  refreshTokenExpiresAt: integer('refreshTokenExpiresAt', { mode: 'timestamp_ms' }),
-  scope: text('scope'),
-  password: text('password'),
-  createdAt: integer('createdAt', { mode: 'timestamp_ms' }).notNull(),
-  updatedAt: integer('updatedAt', { mode: 'timestamp_ms' }).notNull(),
-})
+export const account = pgTable(
+  'account',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('accountId').notNull(),
+    providerId: text('providerId').notNull(),
+    userId: text('userId')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accessToken: text('accessToken'),
+    refreshToken: text('refreshToken'),
+    idToken: text('idToken'),
+    accessTokenExpiresAt: at('accessTokenExpiresAt'),
+    refreshTokenExpiresAt: at('refreshTokenExpiresAt'),
+    scope: text('scope'),
+    password: text('password'),
+    createdAt: at('createdAt').notNull(),
+    updatedAt: at('updatedAt').notNull(),
+  },
+  (t) => [index('account_user_idx').on(t.userId)],
+)
 
-export const verification = sqliteTable('verification', {
-  id: text('id').primaryKey(),
-  identifier: text('identifier').notNull(),
-  value: text('value').notNull(),
-  expiresAt: integer('expiresAt', { mode: 'timestamp_ms' }).notNull(),
-  createdAt: integer('createdAt', { mode: 'timestamp_ms' }).notNull(),
-  updatedAt: integer('updatedAt', { mode: 'timestamp_ms' }).notNull(),
-})
+export const verification = pgTable(
+  'verification',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: at('expiresAt').notNull(),
+    createdAt: at('createdAt').notNull(),
+    updatedAt: at('updatedAt').notNull(),
+  },
+  (t) => [index('verification_identifier_idx').on(t.identifier)],
+)
 
-export const rate_limits = sqliteTable('rate_limits', {
+export const rate_limits = pgTable('rate_limits', {
   key: text('key').primaryKey(),
   count: integer('count').notNull(),
-  window_start: integer('window_start').notNull(),
+  window_start: bigint('window_start', { mode: 'number' }).notNull(),
 })
 
-export const profiles = sqliteTable(
+export const profiles = pgTable(
   'profiles',
   {
     user_id: text('user_id')
@@ -74,29 +109,24 @@ export const profiles = sqliteTable(
     avatar_key: text('avatar_key'),
     bio: text('bio'),
     accent: text('accent').notNull().default('#a78bfa'),
-    theme: text('theme', { enum: ['dark', 'light'] }).notNull().default('dark'),
-    published: integer('published', { mode: 'boolean' }).notNull().default(false),
-    hide_from_search: integer('hide_from_search', { mode: 'boolean' }).notNull().default(false),
+    theme: text('theme', { enum: ['dark', 'light'] })
+      .notNull()
+      .default('dark'),
+    published: boolean('published').notNull().default(false),
+    hide_from_search: boolean('hide_from_search').notNull().default(false),
     subscription_status: text('subscription_status', {
       enum: ['active', 'canceled', 'past_due', 'revoked'],
     }),
     subscription_id: text('subscription_id'),
     polar_customer_id: text('polar_customer_id'),
-    subscription_current_period_end: integer('subscription_current_period_end', {
-      mode: 'timestamp_ms',
-    }),
-    created_at: text('created_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
-    updated_at: text('updated_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
-      .$onUpdate(() => new Date().toISOString()),
+    subscription_current_period_end: at('subscription_current_period_end'),
+    created_at: createdAt(),
+    updated_at: updatedAt(),
   },
   (t) => [uniqueIndex('profiles_username_uniq').on(sql`lower(${t.username})`)],
 )
 
-export const tabs = sqliteTable(
+export const tabs = pgTable(
   'tabs',
   {
     id: text('id')
@@ -110,26 +140,25 @@ export const tabs = sqliteTable(
       .notNull()
       .default('grid'),
     position: integer('position').notNull().default(0),
-    created_at: text('created_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
-    updated_at: text('updated_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
-      .$onUpdate(() => new Date().toISOString()),
+    created_at: createdAt(),
+    updated_at: updatedAt(),
   },
-  (t) => [index('tabs_user_position_idx').on(t.user_id, t.position)],
+  (t) => [
+    index('tabs_user_position_idx').on(t.user_id, t.position),
+    unique('tabs_id_user_uniq').on(t.id, t.user_id),
+  ],
 )
 
-export const media = sqliteTable(
+export const media = pgTable(
   'media',
   {
     id: text('id')
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
-    tab_id: text('tab_id')
+    user_id: text('user_id')
       .notNull()
-      .references(() => tabs.id, { onDelete: 'cascade' }),
+      .references(() => user.id, { onDelete: 'cascade' }),
+    tab_id: text('tab_id').notNull(),
     kind: text('kind', { enum: ['image', 'video'] })
       .notNull()
       .default('image'),
@@ -140,14 +169,20 @@ export const media = sqliteTable(
     poster_key: text('poster_key'),
     poster_url: text('poster_url'),
     position: integer('position').notNull().default(0),
-    created_at: text('created_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    created_at: createdAt(),
   },
-  (t) => [index('media_tab_position_idx').on(t.tab_id, t.position)],
+  (t) => [
+    index('media_tab_position_idx').on(t.tab_id, t.position),
+    index('media_user_kind_idx').on(t.user_id, t.kind),
+    foreignKey({
+      name: 'media_tab_owner_fk',
+      columns: [t.tab_id, t.user_id],
+      foreignColumns: [tabs.id, tabs.user_id],
+    }).onDelete('cascade'),
+  ],
 )
 
-export const links = sqliteTable(
+export const links = pgTable(
   'links',
   {
     id: text('id')
@@ -156,7 +191,7 @@ export const links = sqliteTable(
     user_id: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    tab_id: text('tab_id').references(() => tabs.id, { onDelete: 'cascade' }),
+    tab_id: text('tab_id'),
     network: text('network'),
     handle: text('handle'),
     title: text('title').notNull(),
@@ -164,58 +199,64 @@ export const links = sqliteTable(
     icon: text('icon'),
     icon_url: text('icon_url'),
     position: integer('position').notNull().default(0),
-    created_at: text('created_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
-    updated_at: text('updated_at')
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
-      .$onUpdate(() => new Date().toISOString()),
+    created_at: createdAt(),
+    updated_at: updatedAt(),
   },
-  (t) => [index('links_user_position_idx').on(t.user_id, t.position)],
+  (t) => [
+    index('links_user_position_idx').on(t.user_id, t.position),
+    index('links_tab_idx').on(t.tab_id),
+    foreignKey({
+      name: 'links_tab_owner_fk',
+      columns: [t.tab_id, t.user_id],
+      foreignColumns: [tabs.id, tabs.user_id],
+    }).onDelete('cascade'),
+  ],
 )
 
-export const ig_connections = sqliteTable('ig_connections', {
-  user_id: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  ig_user_id: text('ig_user_id').notNull(),
-  username: text('username'),
-  access_token: text('access_token').notNull(),
-  token_expires_at: integer('token_expires_at', { mode: 'timestamp_ms' }),
-  created_at: text('created_at')
-    .notNull()
-    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
-  updated_at: text('updated_at')
-    .notNull()
-    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
-    .$onUpdate(() => new Date().toISOString()),
-})
+export const ig_connections = pgTable(
+  'ig_connections',
+  {
+    user_id: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    ig_user_id: text('ig_user_id').notNull(),
+    username: text('username'),
+    access_token: text('access_token').notNull(),
+    token_expires_at: at('token_expires_at'),
+    created_at: createdAt(),
+    updated_at: updatedAt(),
+  },
+  (t) => [index('ig_connections_ig_user_idx').on(t.ig_user_id)],
+)
 
-export const import_jobs = sqliteTable('import_jobs', {
-  id: text('id').primaryKey(),
-  user_id: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  tab_id: text('tab_id')
-    .notNull()
-    .references(() => tabs.id, { onDelete: 'cascade' }),
-  source: text('source', { enum: ['instagram'] }).notNull(),
-  status: text('status', { enum: ['pending', 'running', 'processing', 'done', 'failed'] })
-    .notNull()
-    .default('pending'),
-  pending_items: text('pending_items'),
-  total: integer('total').notNull().default(0),
-  imported: integer('imported').notNull().default(0),
-  error: text('error'),
-  created_at: text('created_at')
-    .notNull()
-    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
-  updated_at: text('updated_at')
-    .notNull()
-    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`)
-    .$onUpdate(() => new Date().toISOString()),
-})
+export const import_jobs = pgTable(
+  'import_jobs',
+  {
+    id: text('id').primaryKey(),
+    user_id: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    tab_id: text('tab_id').notNull(),
+    source: text('source', { enum: ['instagram'] }).notNull(),
+    status: text('status', { enum: ['pending', 'running', 'processing', 'done', 'failed'] })
+      .notNull()
+      .default('pending'),
+    pending_items: text('pending_items'),
+    total: integer('total').notNull().default(0),
+    imported: integer('imported').notNull().default(0),
+    error: text('error'),
+    created_at: createdAt(),
+    updated_at: updatedAt(),
+  },
+  (t) => [
+    index('import_jobs_user_status_idx').on(t.user_id, t.status),
+    foreignKey({
+      name: 'import_jobs_tab_owner_fk',
+      columns: [t.tab_id, t.user_id],
+      foreignColumns: [tabs.id, tabs.user_id],
+    }).onDelete('cascade'),
+  ],
+)
 
 export const userRelations = relations(user, ({ one }) => ({
   profile: one(profiles, { fields: [user.id], references: [profiles.user_id] }),

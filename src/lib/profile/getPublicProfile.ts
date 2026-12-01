@@ -1,8 +1,11 @@
 import { eq, sql, type SQL } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { publishedReader } from '@/lib/db/crossUser'
+import { byPosition } from '@/lib/db/order'
+import { forUser } from '@/lib/db/scope'
 import { profiles } from '@/lib/db/schema'
 import { buildPublicTabs } from '@/lib/profile/publicTabs'
+import { USERNAME_RE } from '@/lib/profile/username'
 import { PLAN_LIMITS } from '@/lib/plan/limits'
 import { planFor } from '@/lib/subscription'
 import type { LinkPublic, ProfilePublic } from '@/types/profile'
@@ -13,18 +16,20 @@ function toLinkPublic(l: LinkRow): LinkPublic {
   return { title: l.title, url: l.url, icon: l.icon, iconUrl: l.icon_url }
 }
 
-function findProfileRow(where: SQL) {
-  return db.query.profiles.findFirst({
+type ProfileQuery = ReturnType<typeof publishedReader>['query']
+
+function findProfileRow(reader: ProfileQuery, where: SQL) {
+  return reader.profiles.findFirst({
     where,
     with: {
       tabs: {
-        orderBy: (t, { asc }) => [asc(t.position)],
+        orderBy: byPosition,
         with: {
-          media: { orderBy: (m, { asc }) => [asc(m.position)] },
-          links: { orderBy: (l, { asc }) => [asc(l.position)] },
+          media: { orderBy: byPosition },
+          links: { orderBy: byPosition },
         },
       },
-      links: { orderBy: (l, { asc }) => [asc(l.position)] },
+      links: { orderBy: byPosition },
     },
   })
 }
@@ -67,7 +72,11 @@ function toPublicProfile(row: ProfileRow): ProfilePublic {
 }
 
 export async function getPublicProfileByUsername(username: string): Promise<ProfilePublic | null> {
-  const row = await findProfileRow(sql`lower(${profiles.username}) = ${username.toLowerCase()}`)
+  if (!USERNAME_RE.test(username.toLowerCase())) return null
+  const row = await findProfileRow(
+    publishedReader().query,
+    sql`lower(${profiles.username}) = ${username.toLowerCase()}`,
+  )
   if (!row || !row.published) return null
   return toPublicProfile(row)
 }
@@ -75,7 +84,7 @@ export async function getPublicProfileByUsername(username: string): Promise<Prof
 export async function getPreviewProfileForUser(
   userId: string,
 ): Promise<ProfilePublic | null> {
-  const row = await findProfileRow(eq(profiles.user_id, userId))
+  const row = await findProfileRow(forUser(userId).query, eq(profiles.user_id, userId))
   if (!row) return null
   return toPublicProfile(row)
 }

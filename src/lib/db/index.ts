@@ -1,29 +1,42 @@
-import { createClient } from '@libsql/client'
-import { drizzle } from 'drizzle-orm/libsql'
+import { attachDatabasePool } from '@vercel/functions'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import { Pool } from 'pg'
 
 import * as schema from './schema'
 
-type DrizzleDb = ReturnType<typeof drizzle<typeof schema>>
+export type Database = ReturnType<typeof drizzle<typeof schema>>
 
-let cached: DrizzleDb | null = null
+const POOL_MAX = 5
+const POOL_IDLE_MS = 5_000
+const POOL_WAIT_MS = 10_000
 
-function init(): DrizzleDb {
-  const url = process.env.TURSO_DATABASE_URL
-  if (!url) {
-    throw new Error('TURSO_DATABASE_URL is not set')
+let cachedPool: Pool | null = null
+let cachedDb: Database | null = null
+
+export function pool(): Pool {
+  if (!cachedPool) {
+    const connectionString = process.env.DATABASE_URL
+    if (!connectionString) {
+      throw new Error('DATABASE_URL is not set')
+    }
+    cachedPool = new Pool({
+      connectionString,
+      max: POOL_MAX,
+      idleTimeoutMillis: POOL_IDLE_MS,
+      connectionTimeoutMillis: POOL_WAIT_MS,
+    })
+    attachDatabasePool(cachedPool)
   }
-  const client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN })
-  return drizzle(client, { schema })
+  return cachedPool
 }
 
-// Proxy defers connecting until the first method is actually called, so Next's
-// build-time module evaluation succeeds without TURSO env vars set. For local
-// dev set TURSO_DATABASE_URL=file:local.db (libSQL handles file: URLs natively).
-export const db = new Proxy({} as DrizzleDb, {
+export const db = new Proxy({} as Database, {
   get(_, prop) {
-    if (!cached) cached = init()
-    return (cached as unknown as Record<string | symbol, unknown>)[prop]
+    if (!cachedDb) cachedDb = drizzle(pool(), { schema })
+    return (cachedDb as unknown as Record<string | symbol, unknown>)[prop]
   },
 })
+
+export type DbTx = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 export { schema }

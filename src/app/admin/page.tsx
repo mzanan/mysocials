@@ -1,6 +1,4 @@
-import { desc, eq } from 'drizzle-orm'
-import { db } from '@/lib/db'
-import { profiles, user } from '@/lib/db/schema'
+import { listUsersForAdmin } from '@/lib/db/crossUser'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { DisplayTitle } from '@/components/ui/DisplayTitle'
@@ -9,24 +7,11 @@ import { requireAdmin } from './_helpers'
 
 export const dynamic = 'force-dynamic'
 
+const ADMIN_LIST_LIMIT = 200
+
 export default async function AdminPage() {
   await requireAdmin()
-  const rows = await db
-    .select({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      banned: user.banned,
-      createdAt: user.createdAt,
-      username: profiles.username,
-      published: profiles.published,
-      subscriptionStatus: profiles.subscription_status,
-    })
-    .from(user)
-    .leftJoin(profiles, eq(profiles.user_id, user.id))
-    .orderBy(desc(user.createdAt))
-    .limit(200)
+  const rows = await listUsersForAdmin(ADMIN_LIST_LIMIT)
 
   return (
     <div className="flex flex-col gap-6">

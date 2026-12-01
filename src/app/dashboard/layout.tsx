@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { eq } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { profiles } from '@/lib/db/schema'
 import { UserMenu } from '@/components/account/UserMenu'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -18,7 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session) redirect('/')
 
-  const profile = await db.query.profiles.findFirst({
+  const profile = await forUser(session.user.id).query.profiles.findFirst({
     where: eq(profiles.user_id, session.user.id),
     columns: { subscription_status: true },
   })

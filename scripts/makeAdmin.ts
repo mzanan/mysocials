@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 
 config({ path: '.env.local' })
 
-import { db, schema } from '../src/lib/db'
+import { db, schema } from './ownerDb'
 
 async function main() {
   const email = process.argv[2]

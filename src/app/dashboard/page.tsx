@@ -2,7 +2,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { byPosition } from "@/lib/db/order";
+import { forUser } from "@/lib/db/scope";
 import { ig_connections, profiles } from "@/lib/db/schema";
 import { importEnabled, igMode } from "@/lib/ig";
 import { billingEnabled, planFor } from "@/lib/subscription";
@@ -30,20 +31,20 @@ export default async function DashboardPage({
     });
   }
 
-  const profile = await db.query.profiles.findFirst({
+  const profile = await forUser(session.user.id).query.profiles.findFirst({
     where: eq(profiles.user_id, session.user.id),
     with: {
       tabs: {
-        orderBy: (t, { asc }) => [asc(t.position)],
-        with: { media: { orderBy: (m, { asc }) => [asc(m.position)] } },
+        orderBy: byPosition,
+        with: { media: { orderBy: byPosition } },
       },
-      links: { orderBy: (l, { asc }) => [asc(l.position)] },
+      links: { orderBy: byPosition },
     },
   });
   if (!profile) redirect("/");
 
   const igConn = importEnabled()
-    ? await db.query.ig_connections.findFirst({
+    ? await forUser(session.user.id).query.ig_connections.findFirst({
         where: eq(ig_connections.user_id, session.user.id),
       })
     : null;

@@ -1,9 +1,8 @@
 import { Polar } from '@polar-sh/sdk'
 import { checkout, polar, portal, webhooks } from '@polar-sh/better-auth'
-import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { profiles } from '@/lib/db/schema'
 
 function buildPolarClient() {
@@ -29,26 +28,20 @@ async function markActive(
   periodEnd: Date | null | undefined,
   opts?: { publish?: boolean },
 ) {
-  await db
-    .update(profiles)
-    .set({
-      subscription_status: 'active',
-      subscription_id: subId,
-      polar_customer_id: customerId,
-      subscription_current_period_end: periodEnd ?? null,
-      ...(opts?.publish ? { published: true } : {}),
-    })
-    .where(eq(profiles.user_id, userId))
+  await forUser(userId).update(profiles, {
+    subscription_status: 'active',
+    subscription_id: subId,
+    polar_customer_id: customerId,
+    subscription_current_period_end: periodEnd ?? null,
+    ...(opts?.publish ? { published: true } : {}),
+  })
 }
 
 async function markInactive(userId: string, status: 'canceled' | 'revoked') {
-  await db
-    .update(profiles)
-    .set({
-      subscription_status: status,
-      subscription_current_period_end: null,
-    })
-    .where(eq(profiles.user_id, userId))
+  await forUser(userId).update(profiles, {
+    subscription_status: status,
+    subscription_current_period_end: null,
+  })
 }
 
 type PolarUser = { id: string; email: string; name?: string | null }

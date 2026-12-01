@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
 import { setAvatarFromBuffer } from '@/lib/avatar'
 import { encryptSecret } from '@/lib/crypto'
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { ig_connections, profiles } from '@/lib/db/schema'
 import { exchangeCodeForToken, fetchProfile, getLongLivedToken, officialConfigured } from '@/lib/ig'
 import { IG_POPUP_COOKIE, popupResultHtml, type IgConnectStatus } from '@/lib/ig/connectPopup'
@@ -49,15 +49,14 @@ export async function GET(req: Request) {
     if (profile.accountType === 'PERSONAL') return finish('personal')
 
     const values = {
-      user_id: session.user.id,
       ig_user_id: profile.id,
       username: profile.username,
       access_token: encryptSecret(long.accessToken),
       token_expires_at: long.expiresAt,
     }
-    await db
-      .insert(ig_connections)
-      .values(values)
+    const scope = forUser(session.user.id)
+    await scope
+      .insert(ig_connections, values)
       .onConflictDoUpdate({
         target: ig_connections.user_id,
         set: {
@@ -68,7 +67,7 @@ export async function GET(req: Request) {
         },
       })
 
-    const userProfile = await db.query.profiles.findFirst({
+    const userProfile = await scope.query.profiles.findFirst({
       where: eq(profiles.user_id, session.user.id),
     })
     if (!userProfile?.avatar_url && profile.profilePictureUrl) {

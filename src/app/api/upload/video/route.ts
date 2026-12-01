@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 import { and, eq } from 'drizzle-orm'
 
 import { auth } from '@/lib/auth'
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { tabs } from '@/lib/db/schema'
 import { insertVideoWithinCap } from '@/lib/media-ingest'
 import { checkMediaQuota } from '@/lib/media-quota'
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Video is too large (max 40MB)' }, { status: 413 })
   }
 
-  const tab = await db.query.tabs.findFirst({
+  const tab = await forUser(session.user.id).query.tabs.findFirst({
     where: and(eq(tabs.id, tabId), eq(tabs.user_id, session.user.id)),
   })
   if (!tab) return NextResponse.json({ error: 'Tab not found' }, { status: 404 })
