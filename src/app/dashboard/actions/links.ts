@@ -1,10 +1,10 @@
 'use server'
 
-import { and, eq, inArray, sql } from 'drizzle-orm'
+import { eq, inArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 
 import { trackActivation } from '@/lib/activation'
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { links } from '@/lib/db/schema'
 import { buildLinkTitle, buildLinkUrl, isNetworkSlug } from '@/lib/networks'
 import {
@@ -90,17 +90,15 @@ export async function createLink(input: z.infer<typeof linkSchema>): Promise<Lin
     return { ok: false, error: 'Tab not found' }
   }
   const fields = deriveLinkFields(parsed.data)
-  const [{ max }] = await db
+  const scope = forUser(uid)
+  const [{ max }] = await scope
     .select({ max: sql<number>`coalesce(max(${links.position}), -1)` })
     .from(links)
-    .where(eq(links.user_id, uid))
-  const [row] = await db
-    .insert(links)
-    .values({
-      user_id: uid,
+  const [row] = await scope
+    .insert(links, {
       tab_id: parsed.data.tabId,
       ...fields,
-      position: (max ?? -1) + 1,
+      position: Number(max ?? -1) + 1,
     })
     .returning()
   if (Number(max ?? -1) === -1) await trackActivation(uid)
@@ -130,20 +128,14 @@ export async function updateLink(
     return { ok: false, error: 'Tab not found' }
   }
   const fields = deriveLinkFields(parsed.data)
-  await db
-    .update(links)
-    .set({
-      tab_id: parsed.data.tabId,
-      ...fields,
-    })
-    .where(and(eq(links.id, id), eq(links.user_id, uid)))
+  await forUser(uid).update(links, { tab_id: parsed.data.tabId, ...fields }, eq(links.id, id))
   revalidate()
   return { ok: true }
 }
 
 export async function deleteLink(id: string): Promise<Result> {
   const uid = await requireUserId()
-  await db.delete(links).where(and(eq(links.id, id), eq(links.user_id, uid)))
+  await forUser(uid).delete(links, eq(links.id, id))
   revalidate()
   return { ok: true }
 }
@@ -151,10 +143,11 @@ export async function deleteLink(id: string): Promise<Result> {
 export async function reorderLinks(orderedIds: string[]): Promise<Result> {
   const uid = await requireUserId()
   if (orderedIds.length === 0) return { ok: true }
-  await db
-    .update(links)
-    .set({ position: positionCase(links.id, links.position, orderedIds) })
-    .where(and(eq(links.user_id, uid), inArray(links.id, orderedIds)))
+  await forUser(uid).update(
+    links,
+    { position: positionCase(links.id, links.position, orderedIds) },
+    inArray(links.id, orderedIds),
+  )
   revalidate()
   return { ok: true }
 }

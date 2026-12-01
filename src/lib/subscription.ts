@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { profiles } from '@/lib/db/schema'
 import { PLAN_LIMITS, type Plan, type PlanLimits } from '@/lib/plan/limits'
 
@@ -41,7 +41,7 @@ export function planFor(p: SubscriptionState): Plan {
 }
 
 export async function getUserPlan(userId: string): Promise<Plan> {
-  const p = await db.query.profiles.findFirst({
+  const p = await forUser(userId).query.profiles.findFirst({
     where: eq(profiles.user_id, userId),
     columns: { subscription_status: true, subscription_current_period_end: true },
   })

@@ -5,7 +5,7 @@ import { promisify } from 'node:util'
 
 config({ path: '.env.production.local' })
 
-import { db, schema } from '../src/lib/db'
+import { db, schema } from './ownerDb'
 
 const execFileAsync = promisify(execFile)
 const EMAIL = process.argv[2] ?? 'matiaszanan@gmail.com'

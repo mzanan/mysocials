@@ -1,11 +1,12 @@
 import { and, eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { publishedReader } from '@/lib/db/crossUser'
 import { profiles } from '@/lib/db/schema'
 
 export async function listIndexableProfiles() {
-  return db
-    .select({ username: profiles.username, updatedAt: profiles.updated_at })
-    .from(profiles)
-    .where(and(eq(profiles.published, true), eq(profiles.hide_from_search, false)))
+  const rows = await publishedReader().query.profiles.findMany({
+    columns: { username: true, updated_at: true },
+    where: and(eq(profiles.published, true), eq(profiles.hide_from_search, false)),
+  })
+  return rows.map((row) => ({ username: row.username, updatedAt: row.updated_at }))
 }

@@ -1,7 +1,4 @@
-import { sql } from 'drizzle-orm'
-
-import { db } from '@/lib/db'
-import { profiles } from '@/lib/db/schema'
+import { findUsernameOwner } from '@/lib/db/crossUser'
 
 export const RESERVED_USERNAMES = new Set([
   'api',
@@ -42,12 +39,7 @@ export function slugifyUsername(base: string): string {
 }
 
 async function isTaken(candidate: string): Promise<boolean> {
-  const rows = await db
-    .select({ user_id: profiles.user_id })
-    .from(profiles)
-    .where(sql`lower(${profiles.username}) = ${candidate}`)
-    .limit(1)
-  return rows.length > 0
+  return (await findUsernameOwner(candidate)) !== null
 }
 
 export async function generateUniqueUsername(email: string): Promise<string> {
@@ -69,11 +61,7 @@ export async function isUsernameAvailable(
 ): Promise<boolean> {
   const lower = username.toLowerCase()
   if (!USERNAME_RE.test(lower) || RESERVED_USERNAMES.has(lower)) return false
-  const rows = await db
-    .select({ user_id: profiles.user_id })
-    .from(profiles)
-    .where(sql`lower(${profiles.username}) = ${lower}`)
-    .limit(1)
-  if (rows.length === 0) return true
-  return currentUserId ? rows[0].user_id === currentUserId : false
+  const owner = await findUsernameOwner(lower)
+  if (owner === null) return true
+  return currentUserId ? owner === currentUserId : false
 }

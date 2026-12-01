@@ -5,7 +5,7 @@ import path from 'node:path'
 
 config({ path: '.env.local' })
 
-import { db, schema } from '../src/lib/db'
+import { db, schema } from './ownerDb'
 
 const EMAIL = 'matiaszanan@gmail.com'
 const PUBLIC = path.join(process.cwd(), 'public')
@@ -68,7 +68,14 @@ async function main() {
     const url = await copyInto(path.join(igDir, file), key)
     await db
       .insert(schema.media)
-      .values({ tab_id: personal.id, kind: 'image', r2_key: key, url, position: pos++ })
+      .values({
+        user_id: userId,
+        tab_id: personal.id,
+        kind: 'image',
+        r2_key: key,
+        url,
+        position: pos++,
+      })
   }
 
   const vidDir = path.join(PUBLIC, 'videos')
@@ -79,6 +86,7 @@ async function main() {
     const url = await copyInto(path.join(vidDir, `${name}.mp4`), clipKey)
     const posterUrl = await copyInto(path.join(vidDir, `${name}.webp`), posterKey)
     await db.insert(schema.media).values({
+      user_id: userId,
       tab_id: dev.id,
       kind: 'video',
       r2_key: clipKey,

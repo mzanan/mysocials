@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
 import { setAvatarFromBuffer } from "@/lib/avatar";
-import { db } from "@/lib/db";
+import { forUser } from "@/lib/db/scope";
 import { ig_connections, profiles } from "@/lib/db/schema";
 import {
   fetchApifyProfile,
@@ -71,15 +71,14 @@ export async function POST(req: Request) {
   try {
     const profile = await fetchApifyProfile(username);
     const values = {
-      user_id: session.user.id,
       ig_user_id: profile.id,
       username: profile.username,
       access_token: "",
       token_expires_at: null,
     };
-    await db
-      .insert(ig_connections)
-      .values(values)
+    const scope = forUser(session.user.id);
+    await scope
+      .insert(ig_connections, values)
       .onConflictDoUpdate({
         target: ig_connections.user_id,
         set: {
@@ -89,7 +88,7 @@ export async function POST(req: Request) {
         },
       });
 
-    const userProfile = await db.query.profiles.findFirst({
+    const userProfile = await scope.query.profiles.findFirst({
       where: eq(profiles.user_id, session.user.id),
     });
     if (!userProfile?.avatar_url && profile.profilePictureUrl) {

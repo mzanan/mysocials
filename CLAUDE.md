@@ -6,7 +6,7 @@ Follow the backend/data standards in `personal-brain/02-Areas/Engineering-standa
 
 ## Stack
 
-Next 16 (App Router) · React 19 · TypeScript · Tailwind v4 (`@theme` tokens) · `motion/react` (NOT framer-motion) · shadcn/ui (`components/ui`, `personal/CLAUDE.md` rule 7) · **better-auth** (email + Google) · **Drizzle + libSQL/Turso** · **Polar** (subscriptions) · **Cloudflare R2** (media, driver swappable with a local disk driver) · `sharp` + `heic-convert` (image ingest) · LLM agent (Groq planner).
+Next 16 (App Router) · React 19 · TypeScript · Tailwind v4 (`@theme` tokens) · `motion/react` (NOT framer-motion) · shadcn/ui (`components/ui`, `personal/CLAUDE.md` rule 7) · **better-auth** (email + Google) · **Drizzle + Postgres on Neon with row-level security** · **Polar** (subscriptions) · **Cloudflare R2** (media, driver swappable with a local disk driver) · `sharp` + `heic-convert` (image ingest) · LLM agent (Groq planner).
 
 ## Commands
 
@@ -26,7 +26,7 @@ npm run format
 - **Secondary routes**: 404/error render `components/ui/StatusPage`; privacy/terms/data-deletion render `components/legal/LegalPage` (one-line `DisplayTitle`, content in a `Card`); forgot/reset use `DisplayTitle` inside the `AuthCard` hero.
 - **Analytics**: PostHog EU via the `/relay` proxy, production only (`lib/analytics.ts`). Cookie consent banner (`components/consent`, `lib/consent.ts`): `cookieless_mode: "on_reject"`, identify only after consent. `?notrack=1` opts a browser out (localStorage), `?notrack=0` opts it back in.
 - **API** `src/app/api/`: `upload/{image,avatar}` (multipart → `media-ingest`/`avatar` → storage), `upload/video/{presign,confirm}` (presigned direct-to-R2 PUT; `upload/video` multipart kept as local-dev fallback), `import/instagram/{connect,callback,poll}` (+ root) for IG import jobs, `agent` (LLM), `auth/[...all]` (better-auth; mounts the Polar webhook).
-- **lib**: `auth.ts`/`auth-client.ts`, `analytics.ts`, `consent.ts`/`consentCookie.ts`, `seo.ts`, `site.ts` (`SITE_URL`), `polar/` (checkout + webhooks + `syncSubscriptionFromPolar`), `subscription.ts` (`billingEnabled`/`hasActiveSubscription`/`planFor`/`getUserLimits`), `plan/` (plan limits, `applyPlanLimits`), `ig/` (provider swappable: `apify` | `official`, see `index.ts`), `storage/` (`local` | `r2`), `media-ingest.ts` + `media/` (`decode` heic, `compressImage` client, `poster`, `video`, `codec`), `db/` (drizzle schema), `profile/`, `appearance.ts`, `networks.ts`, `media-quota.ts`.
+- **lib**: `auth.ts`/`auth-client.ts`, `analytics.ts`, `consent.ts`/`consentCookie.ts`, `seo.ts`, `site.ts` (`SITE_URL`), `polar/` (checkout + webhooks + `syncSubscriptionFromPolar`), `subscription.ts` (`billingEnabled`/`hasActiveSubscription`/`planFor`/`getUserLimits`), `plan/` (plan limits, `applyPlanLimits`), `ig/` (provider swappable: `apify` | `official`, see `index.ts`), `storage/` (`local` | `r2`), `media-ingest.ts` + `media/` (`decode` heic, `compressImage` client, `poster`, `video`, `codec`), `db/` (drizzle schema; `scope.ts` `forUser()` for per-user tables, `crossUser.ts` for published pages and the definer-function lookups, `authTables.ts` for Better Auth storage; raw `@/lib/db` is lint-blocked elsewhere), `profile/`, `appearance.ts`, `networks.ts`, `media-quota.ts`.
 - **types**: `dashboard.ts`, `profile.ts`, `link.ts`, `agent.ts`.
 
 ## Conventions
@@ -42,7 +42,8 @@ npm run format
 ## Heuristics
 
 - IG import (Apify) flows are flaky: check cache/job state before assuming a bug. One import per user every 7 days.
-- **Prod schema changes are hand-written `ALTER`s**: the prod `__drizzle_migrations` ledger predates `0000_baseline`, so the drizzle migrator would re-run the baseline there. Additive columns go to prod BEFORE the deploy that reads them. Same for an existing `local.db`.
+- **Two database roles**: the owner runs migrations and scripts (`DATABASE_URL_OWNER`); the app runs as a runtime role in `app_rw` that RLS limits to the signed-in user's rows plus published pages. `instrumentation.ts` refuses to start if that role can bypass RLS. A new per-user table needs an owner policy in a hand-written migration and an entry in `TENANT_TABLES`.
+- Migrations live in `drizzle/postgres` (`0000_baseline` + hand-written `0001_row_level_security`). Additive columns go to prod BEFORE the deploy that reads them.
 - `next dev` writes the `nextjs-agent-rules` block below into this file; keep it committed.
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -3,7 +3,7 @@
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { z } from 'zod'
 
-import { db } from '@/lib/db'
+import { forUser } from '@/lib/db/scope'
 import { tabs } from '@/lib/db/schema'
 import { atTabLimit, tabLimitMessage } from '@/lib/plan/limits'
 import { storage } from '@/lib/storage'
@@ -19,26 +19,24 @@ export async function createTab(input: z.infer<typeof tabSchema>): Promise<TabRe
   const uid = await requireUserId()
   const parsed = tabSchema.safeParse(input)
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message }
+  const scope = forUser(uid)
   const [[{ max, count }], { limits }] = await Promise.all([
-    db
+    scope
       .select({
         max: sql<number>`coalesce(max(${tabs.position}), -1)`,
         count: sql<number>`count(*)`,
       })
-      .from(tabs)
-      .where(eq(tabs.user_id, uid)),
+      .from(tabs),
     getUserLimits(uid),
   ])
   if (atTabLimit(limits, Number(count))) {
     return { ok: false, error: tabLimitMessage(limits) }
   }
-  const [row] = await db
-    .insert(tabs)
-    .values({
-      user_id: uid,
+  const [row] = await scope
+    .insert(tabs, {
       label: parsed.data.label,
       type: parsed.data.type,
-      position: (max ?? -1) + 1,
+      position: Number(max ?? -1) + 1,
     })
     .returning()
   revalidate()
@@ -64,17 +62,15 @@ export async function updateTab(
     label: parsed.data.label,
     type: parsed.data.type,
   }
-  await db
-    .update(tabs)
-    .set(patch)
-    .where(and(eq(tabs.id, id), eq(tabs.user_id, uid)))
+  await forUser(uid).update(tabs, patch, eq(tabs.id, id))
   revalidate()
   return { ok: true }
 }
 
 export async function deleteTab(id: string): Promise<Result> {
   const uid = await requireUserId()
-  const owned = await db.query.tabs.findFirst({
+  const scope = forUser(uid)
+  const owned = await scope.query.tabs.findFirst({
     where: and(eq(tabs.id, id), eq(tabs.user_id, uid)),
     with: { media: true },
   })
@@ -84,7 +80,7 @@ export async function deleteTab(id: string): Promise<Result> {
       [m.r2_key, m.poster_key].filter(Boolean).map((k) => storage.delete(k as string)),
     ),
   )
-  await db.delete(tabs).where(and(eq(tabs.id, id), eq(tabs.user_id, uid)))
+  await scope.delete(tabs, eq(tabs.id, id))
   revalidate()
   return { ok: true }
 }
@@ -92,10 +88,11 @@ export async function deleteTab(id: string): Promise<Result> {
 export async function reorderTabs(orderedIds: string[]): Promise<Result> {
   const uid = await requireUserId()
   if (orderedIds.length === 0) return { ok: true }
-  await db
-    .update(tabs)
-    .set({ position: positionCase(tabs.id, tabs.position, orderedIds) })
-    .where(and(eq(tabs.user_id, uid), inArray(tabs.id, orderedIds)))
+  await forUser(uid).update(
+    tabs,
+    { position: positionCase(tabs.id, tabs.position, orderedIds) },
+    inArray(tabs.id, orderedIds),
+  )
   revalidate()
   return { ok: true }
 }

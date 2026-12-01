@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
 
 import { db, schema } from "@/lib/db";
+import { forUser } from "@/lib/db/scope";
 import { buildPolarPlugin, ensurePolarCustomer } from "@/lib/polar";
 import { generateUniqueUsername } from "@/lib/profile/username";
 import { mailerEnabled, sendMail } from "@/lib/mailer";
@@ -42,7 +43,7 @@ type MailCallbackArgs = {
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
-    provider: "sqlite",
+    provider: "pg",
     schema: {
       user: schema.user,
       session: schema.session,
@@ -123,8 +124,7 @@ export const auth = betterAuth({
       create: {
         after: async (createdUser, ctx) => {
           const username = await generateUniqueUsername(createdUser.email);
-          await db.insert(schema.profiles).values({
-            user_id: createdUser.id,
+          await forUser(createdUser.id).insert(schema.profiles, {
             username,
             display_name: createdUser.name ?? null,
             avatar_url: createdUser.image ?? null,

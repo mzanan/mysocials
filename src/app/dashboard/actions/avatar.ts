@@ -4,14 +4,14 @@ import { and, eq } from "drizzle-orm";
 
 import { setAvatarFromBuffer } from "@/lib/avatar";
 import { decryptSecret } from "@/lib/crypto";
-import { db } from "@/lib/db";
+import { forUser } from "@/lib/db/scope";
 import { ig_connections, media } from "@/lib/db/schema";
 import { fetchApifyProfile, fetchProfile, igMode } from "@/lib/ig";
 import { requireUserId, revalidate, type AvatarResult } from "./_helpers";
 
 export async function setAvatarFromInstagram(): Promise<AvatarResult> {
   const uid = await requireUserId();
-  const conn = await db.query.ig_connections.findFirst({
+  const conn = await forUser(uid).query.ig_connections.findFirst({
     where: eq(ig_connections.user_id, uid),
   });
   if (!conn) return { ok: false, error: "Instagram not connected" };
@@ -42,11 +42,14 @@ export async function setAvatarFromMedia(
   mediaId: string
 ): Promise<AvatarResult> {
   const uid = await requireUserId();
-  const row = await db.query.media.findFirst({
-    where: and(eq(media.id, mediaId), eq(media.kind, "image")),
-    with: { tab: { columns: { user_id: true } } },
+  const row = await forUser(uid).query.media.findFirst({
+    where: and(
+      eq(media.id, mediaId),
+      eq(media.kind, "image"),
+      eq(media.user_id, uid)
+    ),
   });
-  if (!row || row.tab.user_id !== uid)
+  if (!row)
     return { ok: false, error: "Photo not found" };
   try {
     const res = await fetch(row.url);

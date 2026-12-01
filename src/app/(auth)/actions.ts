@@ -1,9 +1,8 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
-import { db, schema } from "@/lib/db";
+import { userExistsWithEmail } from "@/lib/db/authTables";
 import { GENERIC_ERROR } from "@/lib/formErrors";
 import { sendMail } from "@/lib/mailer";
 import { mailFailureMessage } from "@/lib/mailFailure";
@@ -16,12 +15,7 @@ const FORWARDED_HEADERS = ["origin", "cookie", "user-agent", "x-forwarded-for", 
 export async function emailExists(email: string): Promise<boolean> {
   const normalized = email.trim().toLowerCase();
   if (!normalized) return false;
-  const rows = await db
-    .select({ id: schema.user.id })
-    .from(schema.user)
-    .where(eq(schema.user.email, normalized))
-    .limit(1);
-  return rows.length > 0;
+  return userExistsWithEmail(normalized);
 }
 
 export async function requestPasswordReset(email: string): Promise<ResetRequestResult> {
