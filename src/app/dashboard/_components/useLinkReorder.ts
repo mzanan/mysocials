@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast'
 import { useDragSensors } from '@/hooks/useDragSensors'
 import { useDashboardStore } from './DashboardStore'
 
-export function useLinkReorder(tabId: string) {
+export function useLinkReorder(tabId: string | null) {
   const { links, setLinks } = useDashboardStore()
   const tabLinks = links.filter((l) => l.tabId === tabId)
   const sensors = useDragSensors()

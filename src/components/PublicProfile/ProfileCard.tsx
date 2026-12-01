@@ -95,9 +95,9 @@ export function ProfileCard({
               value={tab.id}
               className="thin-scrollbar -mr-2 min-h-0 space-y-2 overflow-y-auto pr-2 sm:space-y-3"
             >
-              {tab.links.map((link) => (
+              {tab.links.map((link, i) => (
                 <ProfileLinkButton
-                  key={`${tab.id}-${link.url}`}
+                  key={`${tab.id}-${i}-${link.url}`}
                   link={link}
                   onClick={() => handleLinkClick(link.url)}
                 />
