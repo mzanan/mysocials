@@ -7,6 +7,7 @@ import { decryptSecret } from "@/lib/crypto";
 import { forUser } from "@/lib/db/scope";
 import { ig_connections, media } from "@/lib/db/schema";
 import { fetchApifyProfile, fetchProfile, igMode } from "@/lib/ig";
+import { storage } from "@/lib/storage";
 import { requireUserId, revalidate, type AvatarResult } from "./_helpers";
 
 export async function setAvatarFromInstagram(): Promise<AvatarResult> {
@@ -52,12 +53,7 @@ export async function setAvatarFromMedia(
   if (!row)
     return { ok: false, error: "Photo not found" };
   try {
-    const res = await fetch(row.url);
-    if (!res.ok) return { ok: false, error: "Could not load photo" };
-    const url = await setAvatarFromBuffer(
-      uid,
-      Buffer.from(await res.arrayBuffer())
-    );
+    const url = await setAvatarFromBuffer(uid, await storage.get(row.r2_key));
     revalidate();
     return { ok: true, url };
   } catch {
