@@ -119,7 +119,10 @@ export function TabPanel({
         igUsername={igUsername}
       />
 
-      <TabLinks tabId={tab.id} igUsername={igUsername} />
+      <div className="mt-4 border-t border-hairline-subtle pt-4">
+        <p className="mb-2 text-xs font-medium text-fg-subtle">Links</p>
+        <TabLinks tabId={tab.id} igUsername={igUsername} />
+      </div>
     </div>
   );
 }

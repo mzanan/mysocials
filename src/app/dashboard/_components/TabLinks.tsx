@@ -145,7 +145,7 @@ function LinkRow({ link, sortable }: { link: DashLink; sortable: boolean }) {
   )
 }
 
-export function TabLinks({ tabId, igUsername }: { tabId: string; igUsername: string | null }) {
+export function TabLinks({ tabId, igUsername }: { tabId: string | null; igUsername: string | null }) {
   const { setLinks } = useDashboardStore()
   const { tabLinks, sensors, sortable, onDragEnd } = useLinkReorder(tabId)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -184,9 +184,8 @@ export function TabLinks({ tabId, igUsername }: { tabId: string; igUsername: str
   }
 
   return (
-    <div className="mt-4 border-t border-hairline-subtle pt-4">
-      <p className="mb-2 text-xs font-medium text-fg-subtle">Links</p>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <div>
+      <DndContext id={`links-${tabId ?? 'global'}`} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={tabLinks.map((l) => l.id)} strategy={verticalListSortingStrategy}>
           <div className="flex flex-col gap-2">
             {tabLinks.map((link) => (

@@ -11,6 +11,7 @@ import { ACCENT_PRESETS } from "@/lib/appearance";
 import { cn } from "@/lib/utils";
 import type { DashboardData, DashMedia } from "@/types/dashboard";
 import { AvatarSection } from "./AvatarSection";
+import { TabLinks } from "./TabLinks";
 import { useProfileSection } from "./useProfileSection";
 
 const RAINBOW =
@@ -212,6 +213,10 @@ export function ProfileSection({
 
       <Card title="Style" desc="The accent color for your links and highlights.">
         <AccentField accent={accent} setAccent={setAccent} save={saveProfile} />
+      </Card>
+
+      <Card title="Links on every tab" desc="Show at the top of all your tabs.">
+        <TabLinks tabId={null} igUsername={data.instagramUsername} />
       </Card>
     </div>
   );
