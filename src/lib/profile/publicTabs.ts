@@ -20,7 +20,7 @@ export function buildPublicTabs(
     media: t.media.filter((m) => (t.type === 'video' ? m.kind === 'video' : m.kind === 'image')),
   }))
   return applyPlanLimits(typed, limits)
-    .filter((t) => t.media.length > 0 || t.links.length > 0)
+    .filter((t) => t.media.length > 0 || t.links.length > 0 || globalLinks.length > 0)
     .map((t) => ({
       id: t.id,
       label: t.label,
