@@ -184,7 +184,7 @@ export function TabLinks({ tabId, igUsername }: { tabId: string | null; igUserna
   }
 
   return (
-    <div>
+    <>
       <DndContext id={`links-${tabId ?? 'global'}`} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={tabLinks.map((l) => l.id)} strategy={verticalListSortingStrategy}>
           <div className="flex flex-col gap-2">
@@ -234,6 +234,6 @@ export function TabLinks({ tabId, igUsername }: { tabId: string | null; igUserna
       )}
 
       <NetworkPicker open={pickerOpen} onOpenChange={setPickerOpen} onSelect={startDraft} />
-    </div>
+    </>
   )
 }

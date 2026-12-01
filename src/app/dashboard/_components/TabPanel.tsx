@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Text } from "@/components/ui/text";
 import { toast } from "@/lib/toast";
 import type { DashTab } from "@/types/dashboard";
 import { useDashboardStore } from "./DashboardStore";
@@ -120,7 +121,7 @@ export function TabPanel({
       />
 
       <div className="mt-4 border-t border-hairline-subtle pt-4">
-        <p className="mb-2 text-xs font-medium text-fg-subtle">Links</p>
+        <Text variant="label" className="mb-2">Links</Text>
         <TabLinks tabId={tab.id} igUsername={igUsername} />
       </div>
     </div>
