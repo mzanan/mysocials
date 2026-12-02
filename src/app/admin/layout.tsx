@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { SignOutButton } from '@/components/auth/SignOutButton'
 import { AmbientBackground } from '@/components/ui/AmbientBackground'
+import { SITE_NAME } from '@/lib/seo'
 import { requireAdmin } from './_helpers'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="sticky top-0 z-20 border-b border-hairline-subtle bg-app-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <span className="text-sm font-semibold tracking-tight">Livemural · admin</span>
+            <span className="text-sm font-semibold tracking-tight">{SITE_NAME} · admin</span>
             <Link href="/dashboard" className="text-sm text-fg-subtle hover:text-fg-muted">
               Dashboard
             </Link>

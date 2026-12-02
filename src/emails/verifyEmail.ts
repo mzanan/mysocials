@@ -1,11 +1,12 @@
 import { emailLayout } from "./layout";
+import { SITE_NAME } from "@/lib/seo";
 
 export function verifyEmail({ url }: { url: string }) {
   return {
-    subject: "Verify your email · Livemural",
+    subject: `Verify your email · ${SITE_NAME}`,
     html: emailLayout({
       heading: "Welcome",
-      intro: "Confirm your email address to secure your Livemural account.",
+      intro: `Confirm your email address to secure your ${SITE_NAME} account.`,
       ctaLabel: "Verify email",
       ctaUrl: url,
       outro:
