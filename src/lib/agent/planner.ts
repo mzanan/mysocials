@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AgentContext, AgentPlan } from "@/types/agent";
+import { SITE_NAME } from "@/lib/seo";
 
 const apiKey = process.env.AGENT_API_KEY || process.env.GROQ_API_KEY;
 const baseUrl = process.env.AGENT_BASE_URL || "https://api.groq.com/openai/v1";
@@ -33,7 +34,7 @@ const planSchema = z.object({
 
 function systemPrompt(ctx: AgentContext): string {
   return [
-    "You are the assistant inside Livemural, a link-in-bio builder.",
+    `You are the assistant inside ${SITE_NAME}, a link-in-bio builder.`,
     "Turn the user request into ADDITIVE actions only — never delete, rename, or reorder anything.",
     'Respond with strict JSON: { "reply": string, "actions": Action[] }.',
     "Action types:",

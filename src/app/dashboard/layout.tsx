@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { AmbientBackground } from '@/components/ui/AmbientBackground'
 import { BrandFooter } from '@/components/ui/BrandFooter'
 import { billingEnabled } from '@/lib/subscription'
+import { SITE_NAME } from '@/lib/seo'
 import { AnalyticsIdentify } from '@/components/analytics/AnalyticsIdentify'
 import { VerifyEmailNotice } from '@/components/account/VerifyEmailNotice'
 import { mailerEnabled } from '@/lib/mailer'
@@ -30,7 +31,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="sticky top-0 z-20 border-b border-hairline-subtle bg-app-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/dashboard" className="text-sm font-semibold tracking-tight">
-            Livemural
+            {SITE_NAME}
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />

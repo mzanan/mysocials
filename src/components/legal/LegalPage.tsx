@@ -6,6 +6,7 @@ import { BrandFooter } from '@/components/ui/BrandFooter'
 import { Card } from '@/components/ui/card'
 import { DisplayTitle } from '@/components/ui/DisplayTitle'
 import { Text } from '@/components/ui/text'
+import { SITE_NAME } from '@/lib/seo'
 
 export function LegalPage({
   title,
@@ -20,7 +21,7 @@ export function LegalPage({
     <main className="relative min-h-dvh overflow-clip bg-app-bg text-fg">
       <AmbientBackground />
       <div className="relative mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
-        <BackButton>Livemural</BackButton>
+        <BackButton>{SITE_NAME}</BackButton>
         <div className="mt-8 flex flex-col items-start gap-4">
           <Badge>Last updated {updated}</Badge>
           <DisplayTitle lead={title} size="md" />

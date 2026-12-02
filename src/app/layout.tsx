@@ -6,12 +6,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ImpersonationBanner } from "@/components/account/ImpersonationBanner";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { siteJsonLd } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_NAME, siteJsonLd } from "@/lib/seo";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import "./globals.css";
-
-const SITE_NAME = "Livemural";
-const SITE_DESCRIPTION = "One beautiful page for all your links.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
