@@ -5,7 +5,7 @@ import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthErrorToast } from "@/components/auth/AuthErrorToast";
 
 export const metadata: Metadata = {
-  title: "Sign in",
+  title: { absolute: "Livemural | Your whole world, one link" },
   alternates: { canonical: "/" },
 };
 
