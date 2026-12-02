@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { SignOutButton } from '@/components/auth/SignOutButton'
 import { AmbientBackground } from '@/components/ui/AmbientBackground'
-import { SITE_NAME } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/site'
 import { requireAdmin } from './_helpers'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

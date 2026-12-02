@@ -4,9 +4,9 @@ import { GeistMono } from "geist/font/mono";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ImpersonationBanner } from "@/components/account/ImpersonationBanner";
-import { SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { SITE_DESCRIPTION, SITE_NAME, siteJsonLd } from "@/lib/seo";
+import { siteJsonLd } from "@/lib/seo";
 import { CookieConsent } from "@/components/consent/CookieConsent";
 import "./globals.css";
 

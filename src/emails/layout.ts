@@ -1,5 +1,5 @@
 import { escapeHtml } from "@/lib/html";
-import { SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 export function emailLayout({
   heading,

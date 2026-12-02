@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { googleAuthEnabled } from "@/lib/auth";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthErrorToast } from "@/components/auth/AuthErrorToast";
-import { SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} | Your whole world, one link` },

@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import { PublicProfile } from '@/components/PublicProfile/PublicProfile'
 import { JsonLd } from '@/components/ui/JsonLd'
 import { getPublicProfileByUsername } from '@/lib/profile/getPublicProfile'
-import { SITE_NAME, profileJsonLd } from '@/lib/seo'
+import { profileJsonLd } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 

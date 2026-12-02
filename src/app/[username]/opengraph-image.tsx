@@ -3,7 +3,7 @@ import { OgMural } from '@/components/OgMural/OgMural'
 import { OG_SIZE, loadMuralTiles, toPngDataUrl } from '@/lib/og/tiles'
 import { profilePhotoUrls } from '@/lib/og/profilePhotos'
 import { getPublicProfileByUsername } from '@/lib/profile/getPublicProfile'
-import { SITE_NAME } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/site'
 import { SITE_HOST } from '@/lib/site'
 
 export const alt = `A ${SITE_NAME} page`
