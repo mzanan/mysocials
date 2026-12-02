@@ -3,9 +3,10 @@ import { Suspense } from "react";
 import { googleAuthEnabled } from "@/lib/auth";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthErrorToast } from "@/components/auth/AuthErrorToast";
+import { SITE_NAME } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Livemural | Your whole world, one link" },
+  title: { absolute: `${SITE_NAME} | Your whole world, one link` },
   alternates: { canonical: "/" },
 };
 

@@ -2,6 +2,7 @@ import { SITE_URL } from '@/lib/site'
 import type { ProfilePublic } from '@/types/profile'
 
 export const SITE_NAME = 'Livemural'
+export const SITE_DESCRIPTION = 'One beautiful page for all your links.'
 
 export const AI_CRAWLERS = [
   'GPTBot',
@@ -24,7 +25,7 @@ export const siteJsonLd = {
   '@id': `${SITE_URL}/#website`,
   url: SITE_URL,
   name: SITE_NAME,
-  description: 'One beautiful page for all your links.',
+  description: SITE_DESCRIPTION,
   inLanguage: 'en',
   publisher: { '@type': 'Person', name: 'Matias Zanan', url: 'https://itsmatias.com' },
 }
