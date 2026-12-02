@@ -42,7 +42,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -50,10 +55,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        suppressHydrationWarning
-        className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
-      >
+      <body suppressHydrationWarning className="antialiased">
         <JsonLd data={siteJsonLd} />
         <ImpersonationBanner />
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
