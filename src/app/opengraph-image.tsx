@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { OgMural } from '@/components/OgMural/OgMural'
 import { OG_SIZE, loadMuralTiles, toPngDataUrl } from '@/lib/og/tiles'
-import { SITE_NAME } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/site'
 import { SITE_HOST } from '@/lib/site'
 
 export const alt = `${SITE_NAME}: your photos as a living mural, with your links on top`

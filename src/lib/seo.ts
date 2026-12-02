@@ -1,8 +1,6 @@
-import { SITE_URL } from '@/lib/site'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import type { ProfilePublic } from '@/types/profile'
 
-export const SITE_NAME = 'Livemural'
-export const SITE_DESCRIPTION = 'One beautiful page for all your links.'
 
 export const AI_CRAWLERS = [
   'GPTBot',

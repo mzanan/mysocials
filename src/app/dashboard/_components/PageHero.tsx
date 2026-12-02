@@ -10,7 +10,7 @@ import { SettingRow } from "@/components/ui/SettingRow";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/ui/text";
 import { PLAN_LIMITS, PRO_PRICE } from "@/lib/plan/limits";
-import { SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { DashboardData } from "@/types/dashboard";
 import { usePageHero } from "./usePageHero";

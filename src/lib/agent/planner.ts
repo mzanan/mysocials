@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentContext, AgentPlan } from "@/types/agent";
-import { SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 const apiKey = process.env.AGENT_API_KEY || process.env.GROQ_API_KEY;
 const baseUrl = process.env.AGENT_BASE_URL || "https://api.groq.com/openai/v1";

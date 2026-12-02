@@ -1,5 +1,5 @@
 import { emailLayout } from "./layout";
-import { SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/site";
 
 export function verifyEmail({ url }: { url: string }) {
   return {

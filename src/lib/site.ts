@@ -12,3 +12,6 @@ export const SITE_URL = (
 export const SITE_HOST = new URL(SITE_URL).host
 
 export const CONTACT_EMAIL = 'hello@livemural.app'
+
+export const SITE_NAME = 'Livemural'
+export const SITE_DESCRIPTION = 'One beautiful page for all your links.'

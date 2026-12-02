@@ -6,7 +6,7 @@ import { BrandFooter } from '@/components/ui/BrandFooter'
 import { Card } from '@/components/ui/card'
 import { DisplayTitle } from '@/components/ui/DisplayTitle'
 import { Text } from '@/components/ui/text'
-import { SITE_NAME } from '@/lib/seo'
+import { SITE_NAME } from '@/lib/site'
 
 export function LegalPage({
   title,
