@@ -52,7 +52,7 @@ export function PageHero({
                 : "Only you can see this page until you publish it."}
             </Text>
             {hero.error && (
-              <p className="text-danger mt-2 text-sm">{hero.error}</p>
+              <Text variant="error" className="mt-2">{hero.error}</Text>
             )}
           </div>
           <div className="flex shrink-0 gap-2">

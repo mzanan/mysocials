@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { SignupCta } from '@/components/ui/SignupCta'
 import type { Theme } from '@/lib/appearance'
 import type { ProfilePublic } from '@/types/profile'
+import { EASE_OUT_QUAD } from '@/lib/motion'
 
 const PUB_THEME_KEY = 'ms-pub-theme'
 const pubThemeListeners = new Set<() => void>()
@@ -132,7 +133,7 @@ export function PublicProfile({ profile }: { profile: ProfilePublic }) {
             pointerEvents: showCard && !cardHidden ? 'auto' : 'none',
           }}
           animate={{ scale: cardHidden ? 0.96 : 1 }}
-          transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+          transition={{ duration: 0.35, ease: EASE_OUT_QUAD }}
         >
           <ProfileCard
             reveal={showCard && !cardHidden}

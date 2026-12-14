@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { DisplayTitle } from "@/components/ui/DisplayTitle";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/lib/toast";
+import { Text } from "@/components/ui/text";
 import { AuthCard } from "./AuthCard";
 import { AuthSubmit } from "./AuthSubmit";
 
@@ -71,15 +72,15 @@ export function ResetPasswordForm() {
             onChange={(e) => setConfirm(e.target.value)}
             className="h-11 px-4"
           />
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <Text variant="error">{error}</Text>}
           <AuthSubmit disabled={loading}>
             {loading ? "…" : "Update password"}
           </AuthSubmit>
         </form>
       ) : (
-        <p className="mt-7 text-center text-sm text-danger">
+        <Text variant="error" className="mt-7 text-center">
           This reset link is invalid or has expired.
-        </p>
+        </Text>
       )}
 
       <p className="mt-6 text-center text-sm text-fg-subtle">

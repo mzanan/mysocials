@@ -10,6 +10,7 @@ const VARIANTS = {
   label: "text-xs font-medium text-fg-subtle",
   caption: "text-xs text-fg-subtle",
   error: "text-sm text-danger",
+  fieldError: "text-xs text-danger",
 } as const;
 
 export function Text({

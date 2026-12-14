@@ -3,6 +3,7 @@
 import { LazyMotion, domAnimation, m } from "motion/react";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
+import { EASE_OUT_SOFT } from "@/lib/motion";
 
 const LINES = [
   { words: ["Your", "whole", "world,"], accent: false, nowrap: false },
@@ -19,7 +20,7 @@ function Word({ children, delay }: { children: string; delay: number }) {
       className="inline-block"
       initial={{ opacity: 0, y: "0.5em" }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.85, delay, ease: EASE_OUT_SOFT }}
     >
       {children}
     </m.span>
