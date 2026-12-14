@@ -19,7 +19,7 @@ export function AuthForm({
   const intro = useLandingIntro();
 
   if (f.step === "email") {
-    return <EmailStep form={f} googleEnabled={googleEnabled} phase={intro.phase} />;
+    return <EmailStep form={f} googleEnabled={googleEnabled} intro={intro} />;
   }
 
   const isSignup = f.mode === "signup";
