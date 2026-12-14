@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ProfileLinkButton } from './ProfileLinkButton'
 import type { ProfilePublic, TabPublic } from '@/types/profile'
+import { EASE_OUT_QUAD } from '@/lib/motion'
 
 export function ProfileCard({
   profile,
@@ -31,20 +32,20 @@ export function ProfileCard({
         className="absolute inset-0 rounded-3xl shadow-glass-lg"
         initial={{ opacity: 0 }}
         animate={{ opacity: reveal ? 1 : 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        transition={{ duration: 0.4, ease: EASE_OUT_QUAD }}
       />
       <m.div
         aria-hidden
         className="absolute inset-0 rounded-3xl border border-hairline-strong bg-app-bg/25 backdrop-blur-md backdrop-saturate-150 [box-shadow:inset_0_1px_0_0_rgba(255,255,255,0.22)]"
         initial={{ opacity: 0 }}
         animate={{ opacity: reveal ? 1 : 0 }}
-        transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+        transition={{ duration: 0.4, ease: EASE_OUT_QUAD }}
       />
       <m.div
         className="relative flex min-h-0 flex-col p-5 sm:p-8"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: reveal ? 1 : 0, y: reveal ? 0 : 12 }}
-        transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+        transition={{ duration: 0.5, ease: EASE_OUT_QUAD }}
       >
         <div className="flex shrink-0 flex-row-reverse items-center justify-center gap-4 pb-3 sm:pb-4 md:flex-col-reverse md:gap-0">
           <div className="flex min-w-0 flex-col gap-1 text-left md:gap-2 md:text-center">
@@ -58,7 +59,7 @@ export function ProfileCard({
                   initial={{ opacity: 0, y: 20, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                  transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+                  transition={{ duration: 0.4, ease: EASE_OUT_QUAD }}
                   className="whitespace-pre-line text-xs tracking-wide text-fg-muted drop-shadow-md sm:text-sm"
                 >
                   {profile.bio}

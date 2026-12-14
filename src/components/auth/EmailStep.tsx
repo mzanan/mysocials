@@ -64,9 +64,10 @@ export function EmailStep({
                 className={cn(
                   "flex flex-col gap-4 lg:mt-6 lg:gap-5",
                   intro.loginShown
-                    ? "transition-[opacity,scale] duration-500 motion-reduce:transition-none max-lg:starting:scale-95 max-lg:starting:opacity-0"
+                    ? "transition-[opacity,scale] motion-reduce:transition-none max-lg:starting:scale-95 max-lg:starting:opacity-0"
                     : "max-lg:hidden"
                 )}
+                style={{ transitionDuration: `${INTRO_GROW_MS}ms` }}
               >
                 <div className="flex flex-col items-center gap-2 max-lg:order-1 lg:items-start">
                   <div className="flex items-center gap-2.5">

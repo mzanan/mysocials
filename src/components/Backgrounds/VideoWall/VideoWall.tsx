@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { m } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { EASE_OUT_QUAD } from '@/lib/motion'
 import {
   DESKTOP_MIN,
   FILL_PER_COL,
@@ -22,7 +23,6 @@ import {
 
 const READY_MS = 1100
 const MEASURE_TIMEOUT_MS = 2500
-const ENTRANCE_EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94]
 const entranceDelay = (index: number) => Math.min(index * 0.06, 0.6)
 
 function WallTile({
@@ -48,7 +48,7 @@ function WallTile({
       style={{ aspectRatio: aspect }}
       initial={{ opacity: 0, scale: 1.04 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1.1, delay: entranceDelay(index), ease: ENTRANCE_EASE }}
+      transition={{ duration: 1.1, delay: entranceDelay(index), ease: EASE_OUT_QUAD }}
     >
       <video
         ref={videoRef}
@@ -93,7 +93,7 @@ function JustifiedTile({
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
       initial={{ opacity: 0, scale: 1.04 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1.1, delay: entranceDelay(index), ease: ENTRANCE_EASE }}
+      transition={{ duration: 1.1, delay: entranceDelay(index), ease: EASE_OUT_QUAD }}
     >
       <video
         ref={videoRef}
