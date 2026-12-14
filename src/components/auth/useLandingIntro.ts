@@ -3,15 +3,14 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import {
+  INTRO_GROW_MS,
+  INTRO_HOLD_MS,
+  INTRO_LEAVE_MS,
   arrivedByClientNavigation,
   hasAuthErrorParam,
 } from "@/lib/landingIntro";
 
 type IntroPhase = "intro" | "leaving" | "login" | "done";
-
-const INTRO_HOLD_MS = 2800;
-const INTRO_LEAVE_MS = 300;
-const INTRO_GROW_MS = 500;
 
 let introPlayed = false;
 

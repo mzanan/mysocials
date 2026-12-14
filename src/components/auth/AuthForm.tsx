@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 import { AuthCard } from "./AuthCard";
 import { AuthSubmit } from "./AuthSubmit";
@@ -59,7 +60,7 @@ export function AuthForm({
             )}
           />
           {f.passwordError && (
-            <p className="text-xs text-danger">{f.passwordError}</p>
+            <Text variant="fieldError">{f.passwordError}</Text>
           )}
         </div>
 
@@ -72,7 +73,7 @@ export function AuthForm({
           </Link>
         )}
 
-        {f.error && <p className="text-sm text-danger">{f.error}</p>}
+        {f.error && <Text variant="error">{f.error}</Text>}
 
         <AuthSubmit disabled={f.loading}>
           {f.loading ? "…" : isSignup ? "Create account" : "Sign in"}
