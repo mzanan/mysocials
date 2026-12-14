@@ -3,6 +3,7 @@ import { posthogRewrites, trailingSlashRedirect } from "./src/lib/analytics";
 
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
+  allowedDevOrigins: ['dev.livemural.app'],
   async rewrites() {
     return posthogRewrites
   },
