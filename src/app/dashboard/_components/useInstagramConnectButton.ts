@@ -2,14 +2,14 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useInstagramConnect } from '@/hooks/useInstagramConnect'
+import { useConnectInstagram } from './InstagramConnectProvider'
 import { toast } from '@/lib/toast'
 
 const CONNECT_ERROR = "We couldn't connect that Instagram profile."
 
 export function useInstagramConnectButton() {
   const router = useRouter()
-  const connectWithPopup = useInstagramConnect()
+  const connectWithPopup = useConnectInstagram()
   const [open, setOpen] = useState(false)
   const [username, setUsername] = useState('')
   const [submitting, setSubmitting] = useState(false)

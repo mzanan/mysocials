@@ -14,7 +14,7 @@ import {
   igMode,
   officialConfigured,
 } from "@/lib/ig";
-import { IG_POPUP_COOKIE } from "@/lib/ig/connectPopup";
+import { IG_POPUP_COOKIE, isPopupAttempt } from "@/lib/ig/connectPopup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -39,14 +39,17 @@ export async function GET(req: Request) {
     path: "/",
     maxAge: 600,
   });
-  if (new URL(req.url).searchParams.get("popup") === "1") {
-    res.cookies.set(IG_POPUP_COOKIE, "1", {
+  const attempt = new URL(req.url).searchParams.get("popup");
+  if (isPopupAttempt(attempt)) {
+    res.cookies.set(IG_POPUP_COOKIE, attempt, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       maxAge: 600,
     });
+  } else {
+    res.cookies.delete(IG_POPUP_COOKIE);
   }
   return res;
 }

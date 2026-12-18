@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
-import { useInstagramConnect } from '@/hooks/useInstagramConnect'
+import { useConnectInstagram } from './InstagramConnectProvider'
 import { listTabMedia } from '../actions'
 import { useDashboardStore } from './DashboardStore'
 import { toast } from '@/lib/toast'
@@ -49,7 +49,7 @@ export function ImportProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<Progress | null>(null)
   const runningRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
-  const connectInstagram = useInstagramConnect()
+  const connectInstagram = useConnectInstagram()
   const router = useRouter()
   const { setTabMedia } = useDashboardStore()
 

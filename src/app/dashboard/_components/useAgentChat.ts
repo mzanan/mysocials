@@ -9,7 +9,7 @@ import {
   transcriptFrom,
   type Recognition,
 } from "@/lib/speech";
-import { useInstagramConnect } from "@/hooks/useInstagramConnect";
+import { useConnectInstagram } from "./InstagramConnectProvider";
 import { toast } from "@/lib/toast";
 import type { AgentAction } from "@/types/agent";
 
@@ -26,7 +26,7 @@ export function useAgentChat({
   igUsesUsername: boolean;
 }) {
   const { tabs, setTabs, setLinks } = useDashboardStore();
-  const connectInstagram = useInstagramConnect();
+  const connectInstagram = useConnectInstagram();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);

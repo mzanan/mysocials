@@ -9,7 +9,12 @@ import { encryptSecret } from '@/lib/crypto'
 import { forUser } from '@/lib/db/scope'
 import { ig_connections, profiles } from '@/lib/db/schema'
 import { exchangeCodeForToken, fetchProfile, getLongLivedToken, officialConfigured } from '@/lib/ig'
-import { IG_POPUP_COOKIE, popupResultHtml, type IgConnectStatus } from '@/lib/ig/connectPopup'
+import {
+  IG_POPUP_COOKIE,
+  isPopupAttempt,
+  popupResultHtml,
+  type IgConnectStatus,
+} from '@/lib/ig/connectPopup'
 
 export const runtime = 'nodejs'
 
@@ -26,11 +31,11 @@ export async function GET(req: Request) {
   const state = url.searchParams.get('state')
   const expected = (await cookies()).get('ig_oauth_state')?.value
 
-  const popup = (await cookies()).get(IG_POPUP_COOKIE)?.value === '1'
+  const attempt = (await cookies()).get(IG_POPUP_COOKIE)?.value
 
   const finish = (status: IgConnectStatus) => {
-    const res = popup
-      ? new NextResponse(popupResultHtml(status, '/dashboard'), {
+    const res = isPopupAttempt(attempt)
+      ? new NextResponse(popupResultHtml(status, '/dashboard', attempt), {
           headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
         })
       : NextResponse.redirect(`${base}/dashboard?ig=${status}`)

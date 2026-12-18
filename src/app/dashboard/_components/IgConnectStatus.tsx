@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useInstagramConnect } from '@/hooks/useInstagramConnect'
+import { useConnectInstagram } from './InstagramConnectProvider'
 import { toast } from '@/lib/toast'
 
 const SWITCH_STEPS = [
@@ -33,7 +33,7 @@ export function IgConnectStatus() {
   const [reason, setReason] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
   const [seenStatus, setSeenStatus] = useState<string | null>(null)
-  const connectInstagram = useInstagramConnect()
+  const connectInstagram = useConnectInstagram()
 
   if (status !== seenStatus) {
     setSeenStatus(status)
