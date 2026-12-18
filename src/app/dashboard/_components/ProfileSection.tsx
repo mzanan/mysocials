@@ -175,6 +175,7 @@ export function ProfileSection({
           <AvatarSection
             initialUrl={data.avatarUrl}
             instagramConnected={data.instagramConnected}
+            instagramUsername={data.instagramUsername}
             imageMedia={getImageMedia(data)}
           />
 

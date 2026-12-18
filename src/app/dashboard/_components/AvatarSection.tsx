@@ -6,16 +6,19 @@ import { Instagram, Images } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import type { DashMedia } from "@/types/dashboard";
+import { InstagramDisconnectButton } from "./InstagramDisconnectButton";
 import { MediaPicker } from "./MediaPicker";
 import { useAvatar } from "./useAvatar";
 
 export function AvatarSection({
   initialUrl,
   instagramConnected,
+  instagramUsername,
   imageMedia,
 }: {
   initialUrl: string | null;
   instagramConnected: boolean;
+  instagramUsername: string | null;
   imageMedia: DashMedia[];
 }) {
   const {
@@ -77,14 +80,17 @@ export function AvatarSection({
             </Button>
           )}
           {instagramConnected && (
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={busy}
-              onClick={useInstagramAvatar}
-            >
-              <Instagram size={14} /> Import from Instagram
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                onClick={useInstagramAvatar}
+              >
+                <Instagram size={14} /> Import from Instagram
+              </Button>
+              <InstagramDisconnectButton username={instagramUsername} />
+            </>
           )}
         </div>
         {msg && <span className="text-fg-subtle text-xs">{msg}</span>}
