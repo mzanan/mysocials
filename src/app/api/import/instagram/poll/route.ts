@@ -117,7 +117,6 @@ export async function POST(req: Request) {
         .filter((i) => i.mediaType !== 'VIDEO')
         .filter((i) => stillUrl(i))
         .map((i) => ({ id: i.id, src: stillUrl(i)! }))
-      if (remaining.length === 0) throw new Error('No photos found on this Instagram account.')
       const capped = remaining.slice(0, headroom)
 
       const [{ max }] = await scope

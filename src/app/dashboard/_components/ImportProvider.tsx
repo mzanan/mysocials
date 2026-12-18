@@ -10,6 +10,7 @@ import type { DashMedia } from '@/types/dashboard'
 
 const IMPORT_POLL_INTERVAL_MS = 1500
 const TOAST_ID = 'ig-import'
+const NO_PHOTOS_MESSAGE = 'No photos found on this Instagram account.'
 
 type Progress = { imported: number; total: number }
 
@@ -121,7 +122,8 @@ export function ImportProvider({ children }: { children: ReactNode }) {
           const fresh = await listTabMedia(tabId).catch(() => null)
           if (fresh) setTabMedia(tabId, () => fresh)
           else window.location.reload()
-          toast.success('Your Instagram photos are in.', { id: TOAST_ID })
+          if (data.total === 0) toast.info(NO_PHOTOS_MESSAGE, { id: TOAST_ID })
+          else toast.success('Your Instagram photos are in.', { id: TOAST_ID })
           stop()
           return
         }
