@@ -1,6 +1,12 @@
 export const IG_CONNECT_MESSAGE = 'ig-connect'
+export const IG_CONNECT_ACK = 'ig-connect-ack'
+export const IG_CONNECT_CHANNEL = 'ig-connect'
 export const IG_POPUP_COOKIE = 'ig_oauth_popup'
 export const IG_CONNECT_PATH = '/api/import/instagram/connect'
+
+const ACK_WAIT_MS = 1500
+const CLOSE_WAIT_MS = 300
+const CLOSE_HINT = 'You can close this window.'
 
 export const IG_CONNECT_STATUSES = ['connected', 'declined', 'personal', 'error'] as const
 export type IgConnectStatus = (typeof IG_CONNECT_STATUSES)[number]
@@ -20,7 +26,15 @@ export function centeredPopupFeatures(
 }
 
 export function popupResultHtml(status: IgConnectStatus, dashboardPath: string): string {
-  const payload = JSON.stringify({ type: IG_CONNECT_MESSAGE, status })
-  const fallback = JSON.stringify(`${dashboardPath}?ig=${status}`)
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Instagram</title></head><body><script>(function(){var p=${payload};var f=${fallback};if(window.opener&&!window.opener.closed){window.opener.postMessage(p,window.location.origin);window.close();}else{window.location.replace(f);}})();</script></body></html>`
+  const config = JSON.stringify({
+    channel: IG_CONNECT_CHANNEL,
+    result: { type: IG_CONNECT_MESSAGE, status },
+    ack: IG_CONNECT_ACK,
+    fallback: `${dashboardPath}?ig=${status}`,
+    ackWaitMs: ACK_WAIT_MS,
+    closeWaitMs: CLOSE_WAIT_MS,
+    closeHint: CLOSE_HINT,
+  })
+  const script = `(function(){var c=${config};if(!('BroadcastChannel' in window)){window.location.replace(c.fallback);return;}var ch=new BroadcastChannel(c.channel);var acked=false;ch.onmessage=function(e){if(!e.data||e.data.type!==c.ack)return;acked=true;ch.close();window.close();setTimeout(function(){document.body.textContent=c.closeHint;},c.closeWaitMs);};ch.postMessage(c.result);setTimeout(function(){if(acked)return;ch.close();window.location.replace(c.fallback);},c.ackWaitMs);})();`
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Instagram</title><style>body{font-family:system-ui,sans-serif;padding:2rem;text-align:center}</style></head><body><script>${script}</script></body></html>`
 }
